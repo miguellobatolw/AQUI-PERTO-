@@ -257,7 +257,7 @@ dialog{max-height:calc(100dvh - 32px);overflow-y:auto}
   h1{font-size:clamp(28px,8.5vw,36px);margin-bottom:12px}
 }
 @media(min-width:621px){#ftog{display:none}.fpanel.fclosed{display:block}}
-#admpush:empty{display:none}
+
 </style>
 </head>
 <body>
@@ -269,7 +269,7 @@ dialog{max-height:calc(100dvh - 32px);overflow-y:auto}
     <button class="btn" id="btnIn" onclick="openLogin('login')">Entrar</button>
     <button class="btn hide" id="btnMeus" onclick="openMeus()">Os meus pedidos</button>
     <button class="btn hide" id="btnCat" onclick="openCrm()">Área do fornecedor</button>
-    <button class="btn hide" id="btnMod" onclick="openMod()">Administração</button>
+    <a class="btn hide" id="btnMod" href="admin.html">Administração</a>
     <button class="btn hide" id="btnOut" onclick="logout()">Sair</button>
     <button class="btn primary" id="btnProv" onclick="goProv()">Sou fornecedor</button>
   </div>
@@ -566,53 +566,6 @@ dialog{max-height:calc(100dvh - 32px);overflow-y:auto}
   </div>
 </main>
 
-<main id="mod" class="hide">
-  <div class="panel" style="max-width:760px">
-    <h2>Administração</h2>
-<div id="admpush" class="prow"></div>
-<h3 style="margin:14px 0 4px">Utilização da app</h3>
-<div class="meta" id="admgen">A carregar…</div>
-<div id="admres"></div>
-<button class="btn" type="button" id="admref" style="margin-top:10px">Atualizar</button>
-<h3 style="margin:26px 0 4px">Contador na página de apresentação</h3>
-<div class="meta" id="lpmsg">A carregar…</div>
-<label style="display:flex;align-items:center;gap:10px;margin-top:10px"><input type="checkbox" id="lpativo"> Mostrar «N utilizadores já fazem parte da Aqui Perto»</label>
-<label for="lpmin" style="display:block;margin-top:10px">Só mostrar a partir de (utilizadores)</label>
-<input class="f" id="lpmin" type="number" min="0" max="1000000" step="1" inputmode="numeric" value="0" style="max-width:160px">
-<div><button class="btn primary" type="button" id="lpguardar" style="margin-top:10px">Guardar</button></div>
-<div class="meta" id="lperr" role="status"></div>
-<h3 style="margin:26px 0 4px">Funil da página de apresentação</h3>
-<div class="meta">Visitas e cliques anónimos da landing. Cada visita é uma abertura da página, não uma pessoa, e não há forma de saber que conta veio de que clique.</div>
-<div class="chips" id="fnper" role="group" aria-label="Período do funil" style="margin-top:8px"></div>
-<div id="fnres" aria-live="polite"></div>
-<h3 style="margin:26px 0 4px">Regresso das contas</h3>
-<div class="meta">Quantas contas voltam a usar a app. Conta como uso qualquer ação: pedido, mensagem, avaliação, orçamento, marcação, favorito ou contacto.</div>
-<div id="retres" aria-live="polite"></div>
-<h3 style="margin:26px 0 4px">Fornecedores</h3>
-<div class="meta">Quem está a receber pedidos e quem está parado. Atividade é o que recebem em pedidos, orçamentos e marcações.</div>
-<div class="chips" id="crmf" role="group" aria-label="Filtrar fornecedores" style="margin-top:8px"></div>
-<input class="f" id="crmq" type="search" placeholder="Nome, zona ou categoria" aria-label="Procurar fornecedor">
-<div id="crmlist" style="margin-top:8px"></div>
-<h3 style="margin:26px 0 4px">Moderação</h3>
-    <div class="meta">Avaliações em análise (comentário com link, e-mail ou telefone), denunciadas ou ocultas.</div>
-    <div id="modlist" style="margin-top:12px"></div>
-    <h3 style="margin:22px 0 4px">Conversas denunciadas</h3>
-    <div class="meta">Só aqui se veem as últimas mensagens de conversas que alguém denunciou.</div>
-    <div id="modconv" style="margin-top:8px"></div>
-    <h3 style="margin:22px 0 4px">Verificação de fornecedores</h3>
-    <div class="meta">O selo "Verificado" só pode ser dado ou retirado aqui. Procure pelo nome.</div>
-    <input class="f" id="modq" type="search" placeholder="Nome do fornecedor" aria-label="Procurar fornecedor" style="margin-top:8px">
-    <div id="modforn" style="margin-top:8px"></div>
-<h3 style="margin:26px 0 4px">Equipa de administração</h3>
-<div class="meta">Quem tem acesso a esta área. Só se pode juntar quem já tem conta na app.</div>
-<div id="eqlist" style="margin-top:8px"></div>
-<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><input class="f" id="eqmail" type="email" inputmode="email" autocomplete="off" placeholder="E-mail da conta" aria-label="E-mail da conta a juntar" style="flex:1;min-width:200px"><button class="btn primary" type="button" id="eqadd">Juntar</button></div>
-<div class="meta" id="eqmsg" role="status" style="margin-top:6px"></div>
-<details style="margin-top:22px"><summary><strong>Registo de ações</strong></summary><div class="meta" style="margin-top:6px">As últimas 40 ações de administração: quem fez o quê.</div><div id="reglist" style="margin-top:8px"></div></details>
-    <p style="margin-top:16px"><button class="btn" onclick="go('home');render()">Voltar à pesquisa</button></p>
-  </div>
-</main>
-
 <main id="legal" class="hide">
   <div class="panel legal" style="max-width:760px">
     <h2 id="legaltitle"></h2>
@@ -818,7 +771,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const norm=s=>String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 let S={tipo:"servico",cat:"",jtipo:"servico",jz:[],user:null,list:SEED.slice()};
 
-const APP_VERSION="v80";
+const APP_VERSION="v81";
 const DEMO=!SUPABASE_URL||!SUPABASE_KEY;
 const REC_LINK=/type=recovery/.test(location.hash+location.search),REC_ERR=/otp_expired/.test(location.hash+location.search),OAUTH_ERR=!/otp_expired/.test(location.hash+location.search)&&/[#&?]error=/.test(location.hash+location.search);
 // Bloqueio da sessão que nunca espera para sempre: se outra janela/separador antigo estiver a segurar o
@@ -892,8 +845,8 @@ function saveMine(){try{localStorage.setItem("aq_mine",JSON.stringify(S.list.fil
 function toast(t,ms){const e=$("toast");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",ms||2600);}
 
 function fillZones(sel,first){sel.innerHTML=(first?`<option value="">${first}</option>`:"")+Z.map(z=>`<option>${z}</option>`).join("");}
-let CACHED=0,ORD_S="auto",LOAD_ERR="",VIEW="boot",LM="login",LR="cliente",OBP="servico",NEWID="",CAT_ID="",PHOTO_PID="",NEWBLOB=null,ORD_F="",CT="painel",PF="novo",RP="tudo",PED=[],NOTAS={},SEG={},MYPOS=null,JPOS=null,JLOC="",LOCRES=[],JLOCRES=[],SQL_MISS=false,EDIT_ID="",ENT_F=false,ABR_F=false,OM=false,ENT_D=null,RW="",MOEDAS={},MOV={},IS_ADMIN=false,MOD=[],DEN_ID="",POP=false,FORN_ID="",QR_SVG="";
-function go(v){const prev=VIEW;VIEW=v;try{setTimeout(instUI,0);}catch(e){}if(v!=="join"&&EDIT_ID){EDIT_ID="";clearJoin();}["home","join","login","ob","cat","crm","meus","newpass","role","mod","forn","legal","chat"].forEach(x=>$(x).classList.toggle("hide",x!==v));if(v==="join"){joinMode();jTipo(S.jtipo);}scrollTo(0,0);navSync(v,prev);}
+let CACHED=0,ORD_S="auto",LOAD_ERR="",VIEW="boot",LM="login",LR="cliente",OBP="servico",NEWID="",CAT_ID="",PHOTO_PID="",NEWBLOB=null,ORD_F="",CT="painel",PF="novo",RP="tudo",PED=[],NOTAS={},SEG={},MYPOS=null,JPOS=null,JLOC="",LOCRES=[],JLOCRES=[],SQL_MISS=false,EDIT_ID="",ENT_F=false,ABR_F=false,OM=false,ENT_D=null,RW="",MOEDAS={},MOV={},IS_ADMIN=false,DEN_ID="",POP=false,FORN_ID="",QR_SVG="";
+function go(v){const prev=VIEW;VIEW=v;try{setTimeout(instUI,0);}catch(e){}if(v!=="join"&&EDIT_ID){EDIT_ID="";clearJoin();}["home","join","login","ob","cat","crm","meus","newpass","role","forn","legal","chat"].forEach(x=>$(x).classList.toggle("hide",x!==v));if(v==="join"){joinMode();jTipo(S.jtipo);}scrollTo(0,0);navSync(v,prev);}
 function goProv(){if(EDIT_ID){EDIT_ID="";clearJoin();}if(DEMO||SESSION||S.user)go("join");else openLogin("signup","fornecedor");}
 function setLR(r){LR=r;drawLogin();}
 function openLogin(m,r){LM=m||"login";if(r)LR=r;$("lerr").textContent="";drawLogin();go("login");}
@@ -1025,7 +978,7 @@ async function logout(){
   const uid=SESSION&&SESSION.user.id;
   try{if(PUSH_OK())await Promise.race([pushOff(true),new Promise(r=>setTimeout(r,3000))]);}catch(x){}
   S.user=null;try{localStorage.removeItem("aq_user");}catch(x){}limparLocal();
-  S.list.forEach(p=>{p.mine=false;});IS_ADMIN=false;MOD=[];PED=[];ORC=[];MARC=[];CONV=[];MSGS={};SUM={};MSG_MORE={};MSG_SEEN=0;EDIT_ID="";
+  S.list.forEach(p=>{p.mine=false;});IS_ADMIN=false;PED=[];ORC=[];MARC=[];CONV=[];MSGS={};SUM={};MSG_MORE={};MSG_SEEN=0;EDIT_ID="";
   if(!DEMO){try{await Promise.race([sb.auth.signOut(),new Promise(r=>setTimeout(r,4000))]);}catch(x){}SESSION=null;}
   applyUser();openLogin("login");
 }
@@ -2132,7 +2085,7 @@ function applyUser(){
   $("btnCat").classList.toggle("hide",!S.list.some(p=>p.mine));
   {const n=S.list.filter(p=>p.mine).length,bp=$("btnProv");   // quem já é fornecedor vê "Novo perfil" (e deixa de o ver ao chegar ao limite de 5 perfis)
   if(bp){bp.textContent=n?"Novo perfil":"Sou fornecedor";bp.classList.toggle("primary",!n);bp.classList.toggle("hide",n>=5);}}
-  $("btnMod").classList.toggle("hide",!IS_ADMIN);$("btnMod").textContent="Administração"+(modPend()?" ("+modPend()+")":"");
+  $("btnMod").classList.toggle("hide",!IS_ADMIN);
   $("fdel").classList.toggle("hide",!on);
   $("btnIn").classList.toggle("hide",on);$("btnOut").classList.toggle("hide",!on);
   try{msgBadge();}catch(e){} // o código do chat é definido mais abaixo; no primeiro arranque ainda não existe
@@ -2431,18 +2384,18 @@ async function pushUI(){
     return;
   }
   const sub=await pushSub(),on=!!sub,den=Notification.permission==="denied";
-  const cli=VIEW==="meus",adm=VIEW==="mod"&&IS_ADMIN;
-  if(!cli&&!adm&&(VIEW!=="crm"||CT!=="painel"))return;
+  const cli=VIEW==="meus";
+  if(!cli&&(VIEW!=="crm"||CT!=="painel"))return;
   if(on&&!PUSH_SYNC){PUSH_SYNC=true;try{await pushSend(sub);}catch(e){}}
-  let box=$(cli?"meuspush":adm?"admpush":"pushbox");
+  let box=$(cli?"meuspush":"pushbox");
   if(!box){box=document.createElement("div");box.id="pushbox";box.className="prow";$("crmbody").appendChild(box);}
-  if(cli||adm)box.className="prow";
-  const tit=adm?"🔔 Avisos de administração":cli?"🔔 Avisos dos meus pedidos":"🔔 Avisos de pedidos novos";
-  const txt=adm&&!den?(on?"Ativos neste aparelho. Receberá um aviso quando entrar um fornecedor novo ou houver uma denúncia para rever.":"Receba um aviso no telemóvel quando entrar um fornecedor novo ou houver uma denúncia para rever."):den?"Bloqueados nas definições do navegador. Ative-os lá para receber avisos.":on?(cli?"Ativos neste aparelho. Receberá um aviso quando um pedido for confirmado, concluído ou cancelado, ou quando um orçamento tiver resposta. Também avisamos quando um fornecedor dos seus favoritos lança uma promoção (no máximo uma vez a cada 3 dias por fornecedor).":"Ativos neste aparelho. Receberá uma notificação a cada pedido novo."):(cli?"Receba um aviso no telemóvel quando o fornecedor responder ao seu pedido ou orçamento, ou quando um favorito lançar uma promoção.":"Receba uma notificação no telemóvel assim que chegar um pedido.");
+  if(cli)box.className="prow";
+  const tit=cli?"🔔 Avisos dos meus pedidos":"🔔 Avisos de pedidos novos";
+  const txt=den?"Bloqueados nas definições do navegador. Ative-os lá para receber avisos.":on?(cli?"Ativos neste aparelho. Receberá um aviso quando um pedido for confirmado, concluído ou cancelado, ou quando um orçamento tiver resposta. Também avisamos quando um fornecedor dos seus favoritos lança uma promoção (no máximo uma vez a cada 3 dias por fornecedor).":"Ativos neste aparelho. Receberá uma notificação a cada pedido novo."):(cli?"Receba um aviso no telemóvel quando o fornecedor responder ao seu pedido ou orçamento, ou quando um favorito lançar uma promoção.":"Receba uma notificação no telemóvel assim que chegar um pedido.");
   box.innerHTML='<div style="flex:1;min-width:min(200px,100%)"><strong>'+tit+'</strong><div class="meta">'+txt+'</div></div>'+
     (den?"":'<button class="btn'+(on?"":" primary")+'" onclick="'+(on?"pushOff()":"pushOn()")+'">'+(on?"Desativar":"Ativar avisos")+'</button>');
 }
-if("serviceWorker" in navigator)navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&SESSION){if(e.data.t==="crm"){if(e.data.aba==="mensagens"||e.data.aba==="orcamentos")CT=e.data.aba;openCrm();}else if(e.data.t==="meus")openMeus();else if(e.data.t==="admin"&&IS_ADMIN)openMod();else if(e.data.t==="promo"&&e.data.f)openForn(e.data.f);}});
+if("serviceWorker" in navigator)navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&SESSION){if(e.data.t==="crm"){if(e.data.aba==="mensagens"||e.data.aba==="orcamentos")CT=e.data.aba;openCrm();}else if(e.data.t==="meus")openMeus();else if(e.data.t==="admin")location.href="admin.html";else if(e.data.t==="promo"&&e.data.f)openForn(e.data.f);}});
 // ---- avaliações (só pedidos concluídos, 1 por pedido)
 let AVS={},AV_ID="",AV_E=0;
 const lsAvs=()=>{try{return JSON.parse(localStorage.getItem("aq_avs")||"{}")||{};}catch(e){return {};}};
@@ -2537,153 +2490,11 @@ async function sendDen(){
   if(error){e.textContent=/pr[óo]pria|own/i.test(error.message)?"Não pode denunciar a sua própria avaliação.":"Não foi possível enviar a denúncia. Tente outra vez.";return;}
   $("dDen").close();toast("Denúncia enviada. Obrigado.");
 }
-// ---- moderação (só contas na tabela admins)
-const MOT={ofensiva:"Linguagem ofensiva",falsa:"Falsa (não foi cliente)",spam:"Spam ou publicidade",dados:"Dados pessoais",outro:"Outro"};
-var MODC=[];
-function modPend(){return MOD.filter(x=>x.estado==="pendente"||x.denuncias>0).length+(MODC||[]).length;}
+// ---- administração: vive na página à parte admin.html. Aqui só se sabe se a conta é administradora, para mostrar a ligação.
 async function checkAdmin(){
   IS_ADMIN=false;
-  if(!DEMO&&SESSION){
-    try{const r=await sb.rpc("sou_admin");IS_ADMIN=r.data===true;if(IS_ADMIN){const q=await sb.rpc("mod_fila");MOD=q.error?[]:(q.data||[]);const qc=await sb.rpc("mod_conversas");MODC=qc.error?[]:(qc.data||[]);}}catch(x){}
-  }
-  if(!IS_ADMIN){MOD=[];MODC=[];}
+  if(!DEMO&&SESSION){try{const r=await sb.rpc("sou_admin");IS_ADMIN=r.data===true;}catch(x){}}
   applyUser();
-}
-async function loadMod(){const q=await sb.rpc("mod_fila");MOD=q.error?[]:(q.data||[]);const qc=await sb.rpc("mod_conversas");MODC=qc.error?[]:(qc.data||[]);applyUser();}
-async function openMod(){if(!IS_ADMIN)return;await loadMod();go("mod");drawMod();loadAdm();loadCrm();eqLoad();regLoad();pushUI();}
-// ---- CRM de fornecedores (RPC admin_fornecedores e admin_nota; só administradores)
-let CRM=null,CRM_F="parados",CRM_ED="",CRM_N=30,CRM_BUSY=false;
-const CRM_T={parados:"Parados",sem_pedidos:"Sem pedidos",novos:"Novos",ativos:"Ativos",contactar:"A contactar",todos:"Todos"},CRM_E={ativo:"ativos",parado:"parados",novo:"novos",sem_pedidos:"sem_pedidos"};
-const crmDias=d=>{if(!d)return "";const n=Math.floor((Date.now()-new Date(d).getTime())/864e5);return n<=0?"hoje":n===1?"há 1 dia":"há "+n+" dias";};
-async function loadCrm(){if(CRM_BUSY)return;CRM_BUSY=true;try{const r=await sb.rpc("admin_fornecedores");CRM=r.error?null:(r.data||[]);}catch(e){CRM=null;}CRM_BUSY=false;drawCrm();}
-function drawCrm(){
-  const L=$("crmlist"),F=$("crmf");
-  if(!CRM){F.innerHTML="";L.innerHTML='<p class="meta">Não foi possível carregar os fornecedores. Confirme que o SQL do CRM foi corrido.</p>';return;}
-  const hoje=hojeISO(),dev=p=>p.seguir_em&&p.seguir_em<=hoje,ET={parado:"Parado",novo:"Novo",sem_pedidos:"Sem pedidos"},cnt={todos:CRM.length,contactar:CRM.filter(dev).length};
-  Object.keys(CRM_T).forEach(k=>{if(cnt[k]==null)cnt[k]=CRM.filter(p=>CRM_E[p.estado]===k).length;});
-  F.innerHTML=Object.keys(CRM_T).map(k=>`<button class="chip" data-cf="${k}" aria-pressed="${CRM_F===k}">${CRM_T[k]} (${cnt[k]})</button>`).join("");
-  const q=norm($("crmq").value.trim());
-  const a=CRM.filter(p=>(CRM_F==="todos"||(CRM_F==="contactar"?dev(p):CRM_E[p.estado]===CRM_F))&&(!q||norm([p.nome,p.zona,p.localidade,p.cat].join(" ")).includes(q)));
-  a.sort(CRM_F==="parados"?(x,y)=>String(x.ultimo).localeCompare(String(y.ultimo)):CRM_F==="contactar"?(x,y)=>x.seguir_em.localeCompare(y.seguir_em):(x,y)=>String(y.criado).localeCompare(String(x.criado)));
-  const tel=t=>{const d=String(t||"").replace(/\D/g,"");return d.length===9?"351"+d:d;};
-  L.innerHTML=a.length?a.slice(0,CRM_N).map(p=>{const w=tel(p.tel),u=crmDias(p.ultimo);
-    return `<div style="border-top:1px solid var(--line);padding:10px 0"><div class="prow" style="border:0;padding:0"><div style="flex:1;min-width:min(200px,100%)"><strong>${esc(p.nome)}</strong>${ET[p.estado]?` <span class="mine">${ET[p.estado]}</span>`:""}${p.verificado?'<span class="verif">✔ Verificado</span>':""}<div class="meta">${esc(p.cat)}${p.zona?" · "+esc(p.zona):""} · ${p.pedidos} recebidos${u?", último "+u:""} · criado a ${esc(String(p.criado).slice(0,10))}</div><div class="meta">${p.tipo==="produto"?p.produtos+" produtos ativos · ":""}${p.tem_logo?"com logótipo":"sem logótipo"}</div></div><div style="display:flex;gap:8px;flex-wrap:wrap">${w?`<a class="btn" href="https://wa.me/${w}" target="_blank" rel="noopener">WhatsApp</a>`:""}<button class="btn" type="button" data-crmed="${esc(p.id)}">${p.nota||p.seguir_em?"Nota":"Adicionar nota"}</button></div></div>`
-    +(CRM_ED===p.id?`<div style="margin-top:8px"><textarea class="f" id="crmnt" maxlength="500" rows="3" placeholder="O que combinou ou o que falta fazer" aria-label="Nota sobre ${esc(p.nome)}">${esc(p.nota||"")}</textarea><label class="meta" style="display:block;margin-top:6px">Voltar a contactar em <input class="f" type="date" id="crmsg" value="${esc(p.seguir_em||"")}" style="width:auto;display:inline-block"></label><div style="display:flex;gap:8px;margin-top:8px"><button class="btn primary" type="button" data-crmsave="${esc(p.id)}">Guardar</button><button class="btn" type="button" data-crmcan="1">Cancelar</button></div></div>`:(p.nota||p.seguir_em?`<div class="meta" style="margin-top:6px">${p.nota?esc(p.nota):""}${p.seguir_em?` <strong>(contactar a ${esc(p.seguir_em)})</strong>`:""}</div>`:""))+`</div>`;}).join("")+(a.length>CRM_N?'<button class="btn" type="button" data-crmmore="1" style="margin-top:10px">Mostrar mais</button>':""):'<p class="meta">Nenhum fornecedor nesta lista.</p>';
-}
-// ---- resumo de utilização (RPC admin_resumo: só números agregados; "ativa" = fez pelo menos uma ação na app)
-let ADM_BUSY=false;
-// Contador de utilizadores na página de apresentação: o administrador liga/desliga aqui (guardado no servidor).
-async function lpLoad(){
-  const m=$("lpmsg");if(!m)return;
-  try{
-    const r=await sb.rpc("admin_landing_ler");
-    if(r.error||!r.data)throw (r.error||new Error("vazio"));
-    const d=r.data,mn=Number(d.minimo)||0,tot=Number(d.total)||0;
-    $("lpativo").checked=!!d.ativo;$("lpmin").value=String(mn);
-    m.textContent="Contas confirmadas agora: "+tot.toLocaleString("pt-PT")+". "+(d.ativo?(tot>=mn?"O contador está visível na página.":"Ligado, mas escondido até chegar ao número mínimo."):"O contador está desligado.");
-  }catch(e){m.textContent="Não foi possível carregar. Confirme que o SQL do contador foi corrido.";}
-}
-async function lpGuardar(){
-  const e=$("lperr");e.textContent="";
-  const mn=Math.floor(Number($("lpmin").value));
-  if(!(mn>=0&&mn<=1000000)){e.textContent="O mínimo tem de ser um número entre 0 e 1 000 000.";return;}
-  const {error}=await sb.rpc("admin_landing_definir",{p_ativo:$("lpativo").checked,p_minimo:mn});
-  if(error){e.textContent="Não foi possível guardar.";return;}
-  toast("Contador atualizado.");lpLoad();
-}
-// Funil da landing: visitas, cliques por botão, instalações e contas novas no período escolhido.
-// ---- equipa de administração e registo de ações (RPC admin_equipa*, admin_registo_ler)
-let EQ=null;
-const REG_T={verificar_fornecedor:"verificou o fornecedor",retirar_selo:"retirou o selo ao fornecedor",avaliacao_ocultar:"ocultou uma avaliação",avaliacao_repor:"repôs uma avaliação",avaliacao_manter:"manteve uma avaliação denunciada",conversa_bloquear:"bloqueou uma conversa",conversa_desbloquear:"desbloqueou uma conversa",conversa_arquivar:"arquivou uma conversa denunciada",contador_landing:"alterou o contador da landing",adicionar_admin:"juntou um administrador",remover_admin:"removeu um administrador"};
-function eqDraw(){const L=$("eqlist");
-  if(!EQ){L.innerHTML='<p class="meta">Não foi possível carregar a equipa. Confirme que o SQL da gestão foi corrido.</p>';return;}
-  L.innerHTML=EQ.map(a=>`<div class="prow" style="align-items:center"><div style="flex:1;min-width:min(200px,100%)"><strong>${esc(a.email||"conta sem e-mail")}</strong>${a.eu?' <span class="meta">(você)</span>':""}</div>${a.eu?"":`<button class="btn" type="button" data-eqrm="${esc(a.id)}">Remover</button>`}</div>`).join("");}
-async function eqLoad(){try{const r=await sb.rpc("admin_equipa");EQ=r.error?null:(r.data||[]);}catch(e){EQ=null;}eqDraw();}
-async function regLoad(){let d=null;try{const r=await sb.rpc("admin_registo_ler",{p_limite:40});d=r.error?null:(r.data||[]);}catch(e){}
-  const L=$("reglist");if(!d){L.innerHTML='<p class="meta">Não foi possível carregar o registo.</p>';return;}
-  L.innerHTML=d.length?d.map(x=>`<div class="meta" style="padding:6px 0;border-top:1px solid var(--line)">${esc(new Date(x.q).toLocaleString("pt-PT",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}))}: <strong>${esc(x.por||"administrador")}</strong> ${esc(REG_T[x.acao]||x.acao)}${x.detalhe?" ("+esc(x.detalhe)+")":""}</div>`).join(""):'<p class="meta">Ainda sem ações registadas.</p>';}
-// ---- regresso das contas (RPC admin_retencao)
-let RET_SEQ=0;
-function retDraw(d){
-  const R=$("retres");
-  if(!d){R.innerHTML='<p class="meta">Não foi possível carregar. Confirme que o SQL da retenção foi corrido.</p>';return;}
-  const c=d.coorte,S=d.semanas,u=S[S.length-1],p=x=>c.tamanho?Math.round(x/c.tamanho*100)+"%":"–",fd=s=>{const a=s.split("-");return a[2]+"/"+a[1];};
-  const k=(n,t,x)=>`<div class="kpi"><b>${esc(String(n))}</b>${esc(t)}${x?`<div class="meta" style="margin-top:4px">${esc(x)}</div>`:""}</div>`;
-  const v=S.map(x=>x.ativos),mx=Math.max(1,...v);
-  R.innerHTML=(c.tamanho?`<div class="kpis">${k(p(c.voltaram),"Voltaram esta semana",c.voltaram+" de "+c.tamanho+" contas criadas há 14 a 30 dias")}${k(p(c.ativaram),"Fizeram algo na 1.ª semana",c.ativaram+" de "+c.tamanho)}${k(c.nada,"Nunca fizeram nada","de "+c.tamanho+" contas")}</div>`+(c.tamanho<20?'<div class="meta" style="margin-top:6px">Com menos de 20 contas, as percentagens variam muito de semana para semana.</div>':""):'<p class="meta">Ainda não há contas criadas há 14 a 30 dias.</p>')
-   +`<div class="meta" style="margin-top:14px">Pessoas ativas por semana (últimas 8)</div><div class="spark" role="img" aria-label="Pessoas ativas por semana">${S.map(x=>`<i style="height:${Math.max(4,Math.round(x.ativos/mx*100))}%" title="Semana de ${esc(fd(x.s))}: ${x.ativos} ativas, ${x.recorrentes} já ativas na semana anterior"></i>`).join("")}</div>`
-   +`<div class="meta" style="margin-top:6px">Semana de ${esc(fd(u.s))}: ${u.ativos} ativas, ${u.recorrentes} das quais já o eram na semana anterior. Contas novas: ${u.novos}.</div>`;
-}
-async function retLoad(){const eu=++RET_SEQ;let d=null;try{const r=await sb.rpc("admin_retencao");d=r.error?null:r.data;}catch(e){}if(eu===RET_SEQ)retDraw(d);}
-let FN_D=30,FN_SEQ=0;
-const FN_BT={landing_abrir:"Abrir a app",landing_instalar:"Instalar",landing_vender:"Quero vender"};
-function fnChips(){
-  const c=$("fnper");if(!c)return;
-  c.innerHTML=[7,30,90].map(d=>`<button class="chip" type="button" data-fd="${d}" aria-pressed="${d===FN_D}">${d} dias</button>`).join("");
-}
-function fnHtml(d){
-  const c=d.canais||{},n=k=>Number(c[k])||0,fm=x=>(Number(x)||0).toLocaleString("pt-PT");
-  const pc=(a,b)=>b>0?(Math.round(a/b*1000)/10).toLocaleString("pt-PT")+"%":"—";
-  const v=n("landing"),ab=n("landing_abrir"),ins=n("landing_instalar"),vend=n("landing_vender"),inst=n("landing_instalada"),par=n("landing_partilhar"),cl=ab+ins+vend;
-  const linha=(t,x,base,nota)=>`<div style="margin-top:12px"><div style="display:flex;justify-content:space-between;gap:8px"><span>${esc(t)}</span><b>${fm(x)}</b></div><div style="height:10px;border-radius:6px;background:var(--line);margin-top:4px;overflow:hidden"><i style="display:block;height:100%;width:${x>0&&base>0?Math.max(2,Math.min(100,x/base*100)):0}%;background:var(--brand)"></i></div><div class="meta" style="margin-top:2px">${esc(nota)}</div></div>`;
-  let h="";
-  if(v>0){
-    h+=linha("Visitas à página",v,v,"100%");
-    h+=linha("Cliques nos botões principais",cl,v,pc(cl,v)+" das visitas · Abrir a app "+fm(ab)+" · Instalar "+fm(ins)+" · Quero vender "+fm(vend));
-    h+=linha("Instalações concluídas a partir da página",inst,Math.max(ins,inst),ins>0?pc(inst,ins)+" dos cliques em Instalar":"Só conta quem instala a partir da página, em Android/Chrome");
-    h+=linha("Partilhas",par,v,pc(par,v)+" das visitas");
-    const top=Object.keys(FN_BT).map(k=>[k,n(k)]).sort((a,b)=>b[1]-a[1])[0];
-    h+=`<div class="meta" style="margin-top:12px">${cl>0?"Botão mais clicado: "+esc(FN_BT[top[0]])+" ("+fm(top[1])+" cliques).":"Há visitas mas nenhum clique nos botões principais: vale a pena rever o texto e os botões do topo."}</div>`;
-  }else h+='<div class="meta" style="margin-top:12px">Sem visitas à página neste período.</div>';
-  const cn=Number(d.contas_novas)||0,fnov=Number(d.fornecedores_novos)||0;
-  h+=`<div class="kpis" style="margin-top:14px"><div class="kpi"><b>${fm(cn)}</b>Contas novas${v>0?'<div class="meta" style="margin-top:4px">'+(Math.round(cn/v*1000)/10).toLocaleString("pt-PT")+' por cada 100 visitas (indicativo: inclui quem não veio da página)</div>':""}</div><div class="kpi"><b>${fm(fnov)}</b>Fornecedores novos</div></div>`;
-  return h;
-}
-async function fnLoad(){
-  const box=$("fnres");if(!box)return;
-  fnChips();
-  const eu=++FN_SEQ;
-  try{
-    const r=await sb.rpc("admin_funil",{p_dias:FN_D});
-    if(eu!==FN_SEQ)return;
-    if(r.error||!r.data)throw (r.error||new Error("vazio"));
-    box.innerHTML=fnHtml(r.data);
-  }catch(e){if(eu===FN_SEQ)box.innerHTML='<div class="meta" style="margin-top:8px">Não foi possível carregar o funil. Confirme que o SQL do funil foi corrido.</div>';}
-}
-async function loadAdm(){if(ADM_BUSY)return;ADM_BUSY=true;$("admgen").textContent="A carregar…";try{const r=await sb.rpc("admin_resumo");drawAdm(r.error?null:r.data);lpLoad();fnLoad();retLoad();}catch(e){drawAdm(null);}ADM_BUSY=false;}
-function drawAdm(d){
-  const g=$("admgen"),R=$("admres");
-  if(!d){g.textContent="Não foi possível carregar os números. Confirme que o SQL do resumo foi corrido.";R.innerHTML="";return;}
-  const u=d.utilizadores,f=d.fornecedores,p=d.pedidos,i=d.interacoes,E={novo:"Novos",espera:"Em espera",confirmado:"Confirmados",concluido:"Concluídos",cancelado:"Cancelados"};
-  const k=(n,t,x)=>`<div class="kpi"><b>${esc(String(n))}</b>${esc(t)}${x?`<div class="meta" style="margin-top:4px">${esc(x)}</div>`:""}</div>`;
-  const sp=(t,key)=>{const v=d.serie.map(x=>x[key]),mx=Math.max(1,...v);return `<div class="meta" style="margin-top:14px">${esc(t)}</div><div class="spark" role="img" aria-label="${esc(t)}">${v.map((n,j)=>`<i style="height:${Math.max(4,Math.round(n/mx*100))}%" title="${esc(d.serie[j].d)}: ${n}"></i>`).join("")}</div>`;};
-  const lst=a=>a.length?a.map(x=>esc(x.nome)+" ("+x.n+")").join(", "):"sem dados";
-  g.textContent="Atualizado às "+new Date(d.gerado_em).toLocaleTimeString("pt-PT",{hour:"2-digit",minute:"2-digit"})+". Só números agregados. Pessoa ativa é quem fez pelo menos uma ação (pedido, mensagem, avaliação, orçamento, marcação, favorito ou contacto). Quem só navega sem conta não entra nas contagens de pessoas, só nas aberturas da app.";
-  R.innerHTML=`<div class="kpis">${k(u.total,"Contas criadas","+"+u.novos_7d+" nos últimos 7 dias")}${k(u.ativos_30d,"Pessoas ativas (30 dias)",u.ativos_7d+" nos últimos 7 dias")}${k(u.entraram_30d,"Entraram na app (30 dias)",u.entraram_7d+" nos últimos 7 dias")}${k(f.total,"Fornecedores",f.produtores+" produtores · "+f.servicos+" serviços")}${k(p.total,"Pedidos",p["7d"]+" nos últimos 7 dias")}${k(i.contactos_30d,"Contactos pedidos (30 dias)")}${d.visitas?k(d.visitas["30d"],"Aberturas da app (30 dias)",d.visitas["7d"]+" nos últimos 7 dias, "+d.visitas.hoje+" hoje"):""}</div>`
-   +sp("Pessoas ativas por dia (30 dias)","ativos")+sp("Novas contas por dia (30 dias)","novos")+sp("Pedidos por dia (30 dias)","pedidos")+(d.visitas?sp("Aberturas da app por dia (30 dias)","visitas"):"")
-   +`<div class="meta" style="margin-top:14px">Pedidos por estado: ${Object.keys(E).filter(c=>p.por_estado[c]).map(c=>E[c]+" "+p.por_estado[c]).join(", ")||"nenhum"}. Valor dos concluídos: ${eur(p.valor_concluido)}.</div>`
-   +(d.visitas?`<div class="meta" style="margin-top:6px">Aberturas por canal (30 dias): navegador ${d.visitas.por_canal_30d.web||0}, app instalada ${d.visitas.por_canal_30d.instalada||0}, página de apresentação ${d.visitas.por_canal_30d.landing||0}. Cada abertura é uma visita, não uma pessoa.</div>`:"")
-   +`<div class="meta" style="margin-top:6px">Fornecedores: ${f.donos} donos de perfil, ${f.novos_30d} novos em 30 dias, ${f.verificados} verificados.</div>`
-   +`<div class="meta" style="margin-top:6px">Zonas com mais fornecedores: ${lst(d.zonas)}.</div><div class="meta" style="margin-top:6px">Categorias: ${lst(d.categorias)}.</div>`
-   +`<div class="meta" style="margin-top:6px">Mensagens (30 dias): ${i.mensagens_30d}, em ${i.conversas} conversas. Avaliações: ${i.avaliacoes}${i.aval_media!=null?" (média "+String(i.aval_media).replace(".",",")+")":""}. Orçamentos: ${i.orcamentos}. Marcações: ${i.marcacoes}. Favoritos: ${i.favoritos}. Pessoas com avisos ativos: ${i.push_pessoas}. Erros registados (7 dias): ${d.erros_7d}.</div>`;
-}
-function drawMod(){
-  drawModConv();
-  $("modlist").innerHTML=MOD.length?MOD.map(x=>{
-    const flag=x.estado==="pendente"?"em análise":x.estado==="oculta"?"oculta":"";
-    const den=x.denuncias>0?"🚩 "+x.denuncias+" denúncia"+(x.denuncias>1?"s":"")+": "+(x.motivos||[]).map(m=>MOT[m]||m).join(", "):"";
-    const bt=(a,t,c)=>`<button class="btn ${c||""}" data-m="${esc(x.id)}" data-a="${a}">${t}</button>`;
-    const ac=x.estado==="oculta"?bt("repor","Repor"):bt("manter","Manter","primary")+bt("ocultar","Ocultar");
-    return `<div class="prow" style="align-items:flex-start"><div style="flex:1;min-width:min(200px,100%)"><strong>${esc(x.fornecedor_nome)}</strong> <span class="star">${starsTxt(x.estrelas)}</span><div class="meta">${esc(x.autor)} · ${new Date(x.created_at).toLocaleDateString("pt-PT")}${flag?" · "+flag:""}</div>${x.comentario?`<div>${esc(x.comentario)}</div>`:""}${den?`<div class="meta">${esc(den)}</div>`:""}</div><div class="stk" style="flex-wrap:wrap">${ac}</div></div>`;
-  }).join(""):'<p class="meta">Nada para rever.</p>';
-  {const q=norm($("modq").value.trim()),L=S.list.filter(p=>q?norm(p.nome).includes(q):p.verif).sort((a,b)=>(b.verif-a.verif)||a.nome.localeCompare(b.nome,"pt")).slice(0,20);
-  $("modforn").innerHTML=L.length?L.map(p=>`<div class="prow"><div style="flex:1;min-width:min(200px,100%)"><strong>${esc(p.nome)}</strong>${p.verif?'<span class="verif">✔ Verificado</span>':""}<div class="meta">${esc(p.cat)}${p.localidade?" · "+esc(p.localidade):""}</div></div><button class="btn ${p.verif?"":"primary"}" data-v="${esc(p.id)}" data-val="${p.verif?0:1}">${p.verif?"Retirar selo":"Verificar"}</button></div>`).join(""):`<p class="meta">${q?"Nenhum fornecedor encontrado.":"Ainda nenhum fornecedor verificado. Procure pelo nome para começar."}</p>`;}
-}
-async function modAct(id,a){
-  if(a==="ocultar"&&!await confirmar("Ocultar esta avaliação? Deixa de aparecer e de contar para a média."))return;
-  const {error}=await sb.rpc("moderar_avaliacao",{p_id:id,p_acao:a});
-  if(error){toast("Não foi possível guardar.");return;}
-  await loadMod();await loadList();drawMod();toast(a==="ocultar"?"Avaliação ocultada.":"Feito.");
 }
 // ---- segurança do chat: bloquear, denunciar e moderação de conversas denunciadas
 function chatMenu(){
@@ -2710,51 +2521,6 @@ async function sendChatDen(){
   if($("cdBloq").checked&&!c.bpor&&!c.badm)await sb.rpc("bloquear_conversa",{p_conversa:c.id,p_bloquear:true});
   $("dChatDen").close();await loadConv();drawChat(false);toast("Denúncia enviada. Obrigado.");
 }
-const MOTC={assedio:"Assédio ou ameaças",fraude:"Fraude ou burla",spam:"Spam ou publicidade",ofensiva:"Linguagem ofensiva",outro:"Outro"};
-function drawModConv(){
-  const el=$("modconv");if(!el)return;
-  el.innerHTML=MODC.length?MODC.map(x=>{
-    const ms=(x.ultimas||[]).map(m=>`<div class="meta"><strong>${m.de==="cliente"?"Cliente":"Fornecedor"}:</strong> ${esc(m.texto)}</div>`).join("");
-    const bt=(a,t,c)=>`<button class="btn ${c||""}" data-mc="${esc(x.conversa_id)}" data-a="${a}">${t}</button>`;
-    return `<div class="prow" style="align-items:flex-start"><div style="flex:1;min-width:min(220px,100%)"><strong>${esc(x.fornecedor_nome)}</strong> <span class="meta">· ${esc(x.cliente_nome||"Cliente")} · 🚩 ${x.denuncias}: ${esc((x.motivos||[]).map(m=>MOTC[m]||m).join(", "))}${x.bloqueada_admin?" · bloqueada pela equipa":x.bloqueada?" · bloqueada":""}</span><div style="margin-top:6px;max-height:200px;overflow:auto">${ms||'<div class="meta">Sem mensagens.</div>'}</div></div><div class="stk" style="flex-wrap:wrap">${bt("arquivar","Arquivar","primary")}${x.bloqueada_admin?bt("desbloquear","Desbloquear"):bt("bloquear","Bloquear")}</div></div>`;
-  }).join(""):'<p class="meta">Nenhuma conversa denunciada.</p>';
-}
-async function modConvAct(id,a){
-  if(a==="bloquear"&&!(await confirmar("Bloquear esta conversa para as duas partes?",{titulo:"Bloquear conversa",ok:"Bloquear",nao:"Cancelar",perigo:true})))return;
-  const {error}=await sb.rpc("moderar_conversa",{p_conversa:id,p_acao:a});
-  if(error){toast("Não foi possível guardar.");return;}
-  await loadMod();drawMod();toast("Feito.");
-}
-$("modconv").addEventListener("click",e=>{const b=e.target.closest("button[data-mc]");if(b)modConvAct(b.dataset.mc,b.dataset.a);});
-$("modlist").addEventListener("click",e=>{const b=e.target.closest("button[data-m]");if(b)modAct(b.dataset.m,b.dataset.a);});
-$("modq").addEventListener("input",drawMod);
-$("admref").addEventListener("click",()=>{loadAdm();loadCrm();eqLoad();regLoad();});
-$("eqadd").addEventListener("click",async()=>{const m=$("eqmail").value.trim(),g=$("eqmsg");if(!m){g.textContent="Escreva o e-mail da conta.";return;}
-  g.textContent="";const b=$("eqadd");b.disabled=true;
-  const {error}=await sb.rpc("admin_equipa_adicionar",{p_email:m});b.disabled=false;
-  if(error){g.textContent=/sem conta/.test(error.message)?"Esse e-mail ainda não tem conta na app. Peça para criar conta primeiro.":"Não foi possível juntar.";return;}
-  $("eqmail").value="";g.textContent="Administrador juntado.";eqLoad();regLoad();});
-$("eqlist").addEventListener("click",async e=>{const b=e.target.closest("button[data-eqrm]");if(!b)return;
-  if(!await confirmar("Retirar o acesso de administração a esta conta?",{titulo:"Remover administrador",ok:"Remover",nao:"Cancelar",perigo:true}))return;
-  b.disabled=true;const {error}=await sb.rpc("admin_equipa_remover",{p_user:b.dataset.eqrm});
-  if(error){toast(/ultimo/.test(error.message)?"Tem de haver pelo menos um administrador.":/si proprio/.test(error.message)?"Não pode remover a sua própria conta.":"Não foi possível remover.");b.disabled=false;return;}
-  toast("Acesso retirado.");eqLoad();regLoad();});
-$("lpguardar").addEventListener("click",lpGuardar);
-$("fnper").addEventListener("click",e=>{const b=e.target.closest("button[data-fd]");if(!b)return;FN_D=Number(b.dataset.fd)||30;fnLoad();});
-$("crmq").addEventListener("input",()=>{CRM_N=30;drawCrm();});
-$("crmf").addEventListener("click",e=>{const b=e.target.closest("button[data-cf]");if(!b)return;CRM_F=b.dataset.cf;CRM_N=30;CRM_ED="";drawCrm();});
-$("crmlist").addEventListener("click",async e=>{
-  const b=e.target.closest("button");if(!b)return;
-  if(b.dataset.crmed){CRM_ED=CRM_ED===b.dataset.crmed?"":b.dataset.crmed;drawCrm();if(CRM_ED&&$("crmnt"))$("crmnt").focus();}
-  else if(b.dataset.crmcan){CRM_ED="";drawCrm();}
-  else if(b.dataset.crmmore){CRM_N+=30;drawCrm();}
-  else if(b.dataset.crmsave){b.disabled=true;const {error}=await sb.rpc("admin_nota",{p_id:b.dataset.crmsave,p_nota:$("crmnt").value,p_seguir:$("crmsg").value||null});
-    if(error){toast("Não foi possível guardar a nota.");b.disabled=false;return;}CRM_ED="";await loadCrm();toast("Nota guardada.");}
-});
-$("modforn").addEventListener("click",async e=>{const b=e.target.closest("button[data-v]");if(!b)return;b.disabled=true;
-  const {error}=await sb.rpc("definir_verificado",{p_id:b.dataset.v,p_valor:b.dataset.val==="1"});
-  if(error){toast("Não foi possível guardar.");b.disabled=false;return;}
-  await loadList(b.dataset.v);drawMod();toast(b.dataset.val==="1"?"Perfil verificado.":"Selo retirado.");});
 $("avPick").addEventListener("click",e=>{const b=e.target.closest("button[data-s]");if(!b)return;AV_E=Number(b.dataset.s);drawPick();});
 // ---- histórico: o botão "voltar" (Android) e o gesto de voltar (iOS) navegam entre ecrãs
 const TRANS=["login","newpass","role","ob"];
@@ -2782,8 +2548,7 @@ async function popTo(v){
     else if(v==="cat"){if(mine){go("cat");drawCat();}else home();}
     else if(v==="crm"){if(mine)await openCrm();else home();}
     else if(v==="meus"){if(authed)await openMeus();else home();}
-    else if(v==="mod"){if(IS_ADMIN)await openMod();else home();}
-    else if(v==="chat"){if(CONV.some(c=>c.id===CHAT_ID)){go("chat");drawChat(true);}else home();}
+        else if(v==="chat"){if(CONV.some(c=>c.id===CHAT_ID)){go("chat");drawChat(true);}else home();}
     else if(v==="forn"){if(S.list.some(x=>x.id===FORN_ID)){go("forn");drawForn();}else home();}
     else{go("home");render();}
   }finally{POP=false;}
@@ -3374,7 +3139,7 @@ setTimeout(()=>{
           if(VIEW==="newpass")return;
           if(ev==="TOKEN_REFRESHED"||ev==="USER_UPDATED")return;
           if(ev==="SIGNED_IN"&&prevUid&&sess&&sess.user&&sess.user.id===prevUid&&VIEW!=="login"&&VIEW!=="boot")return; // voltar à app não recarrega tudo
-          if(ev==="SIGNED_OUT"){limparLocal();FAV=new Set();favSave();FAV_UID="";FAV_F=false;S.user=null;IS_ADMIN=false;MOD=[];applyUser();openLogin("login");await loadList();render();return;}
+          if(ev==="SIGNED_OUT"){limparLocal();FAV=new Set();favSave();FAV_UID="";FAV_F=false;S.user=null;IS_ADMIN=false;applyUser();openLogin("login");await loadList();render();return;}
           if(sess&&(VIEW==="login"||VIEW==="boot"))await afterAuth();else{await loadList();render();}
         }catch(e){console.error("auth event:",e);}
       },0);
@@ -3399,7 +3164,7 @@ setTimeout(()=>{
   if(SESSION)await afterAuth();
   else{await loadList();render();if(S.user||DL)go("home");else openLogin("login");}
   // aviso de administração tocado com a app fechada: abre o ecrã Administração
-  if(SESSION&&/[?&]admin=1/.test(location.search)){try{history.replaceState(null,"",location.pathname);}catch(x){}if(IS_ADMIN)openMod();}
+  if(/[?&]admin=1/.test(location.search)){location.replace("admin.html");return;}
   if(DL){
     try{history.replaceState(history.state,"",location.pathname+location.hash);}catch(x){}
     if(VIEW==="home"){if(S.list.some(x=>x.id===DL))openForn(DL);else toast("Este perfil já não está disponível.");}

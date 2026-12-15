@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self'; img-src 'self' data:; connect-src 'self' https://nwkfndenohfndbyhzlpc.supabase.co https://cdn.jsdelivr.net https://unpkg.com; base-uri 'none'; form-action 'self'; object-src 'none'">
+<title>Aqui Perto · Administração</title>
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<div class="w">
+
+  <form id="login" class="card" autocomplete="on" hidden>
+    <h1>Administração</h1>
+    <p class="meta m0">Entre com a conta de administrador da Aqui Perto.</p>
+    <input id="email" type="email" inputmode="email" placeholder="E-mail" autocomplete="username" aria-label="E-mail" required>
+    <input id="pass" type="password" placeholder="Palavra-passe" autocomplete="current-password" aria-label="Palavra-passe" required>
+    <button class="btn primary" type="submit" id="entrar">Entrar</button>
+    <button class="btn" type="button" id="google">Entrar com Google</button>
+    <p class="erro" id="erro-login" role="alert"></p>
+    <p class="meta m0">Se já tem a sessão aberta na app, esta página entra sozinha.</p>
+  </form>
+
+  <main id="painel" hidden>
+    <div class="topo">
+      <h1>Aqui Perto · Administração</h1>
+      <div class="acoes"><span class="meta" id="quem"></span><a class="btn" href="./">Voltar à app</a><button class="btn" type="button" id="atualizar">Atualizar</button><button class="btn" type="button" id="sair">Sair</button></div>
+    </div>
+
+    <div id="semacesso" class="card" hidden>
+      <p class="erro"><b>Esta conta não tem acesso de administração.</b></p>
+      <p class="meta">Peça a um administrador para a juntar em «Equipa». O seu e-mail: <b id="meumail"></b></p>
+    </div>
+
+    <div id="dados" hidden>
+      <div class="tabs" role="tablist" aria-label="Secções">
+        <button class="tab" role="tab" type="button" data-t="geral" id="tb-geral">Visão geral</button>
+        <button class="tab" role="tab" type="button" data-t="forn" id="tb-forn">Fornecedores</button>
+        <button class="tab" role="tab" type="button" data-t="mod" id="tb-mod">Moderação</button>
+        <button class="tab" role="tab" type="button" data-t="landing" id="tb-landing">Landing</button>
+        <button class="tab" role="tab" type="button" data-t="equipa" id="tb-equipa">Equipa</button>
+      </div>
+
+      <section id="t-geral" role="tabpanel" aria-labelledby="tb-geral">
+        <h2>Utilização da app</h2>
+        <div class="meta" id="admgen">A carregar…</div>
+        <div id="admres"></div>
+        <h2>Regresso das contas</h2>
+        <div class="meta">Quantas contas voltam a usar a app. Conta como uso qualquer ação: pedido, mensagem, avaliação, orçamento, marcação, favorito ou contacto.</div>
+        <div id="retres" aria-live="polite"></div>
+      </section>
+
+      <section id="t-forn" role="tabpanel" aria-labelledby="tb-forn" hidden>
+        <h2>Fornecedores</h2>
+        <div class="meta">Quem está a receber pedidos e quem está parado. O selo «Verificado» só pode ser dado ou retirado aqui.</div>
+        <div class="chips" id="crmf" role="group" aria-label="Filtrar fornecedores"></div>
+        <input class="f" id="crmq" type="search" placeholder="Nome, zona ou categoria" aria-label="Procurar fornecedor">
+        <div id="crmlist"></div>
+      </section>
+
+      <section id="t-mod" role="tabpanel" aria-labelledby="tb-mod" hidden>
+        <h2>Avaliações a rever</h2>
+        <div class="meta">Avaliações em análise (comentário com link, e-mail ou telefone), denunciadas ou ocultas.</div>
+        <div id="modlist"></div>
+        <h2>Conversas denunciadas</h2>
+        <div class="meta">Só aqui se veem as últimas mensagens de conversas que alguém denunciou.</div>
+        <div id="modconv"></div>
+      </section>
+
+      <section id="t-landing" role="tabpanel" aria-labelledby="tb-landing" hidden>
+        <h2>Contador na página de apresentação</h2>
+        <div class="meta" id="lpmsg">A carregar…</div>
+        <label class="meta cb"><input type="checkbox" id="lpativo"> <span>Mostrar «N utilizadores já fazem parte da Aqui Perto»</span></label>
+        <label class="meta lbl" for="lpmin">Só mostrar a partir de (utilizadores)</label>
+        <input class="f auto w160" id="lpmin" type="number" min="0" max="1000000" step="1" inputmode="numeric" value="0">
+        <div class="mt0"><button class="btn primary" type="button" id="lpguardar">Guardar</button></div>
+        <div class="meta" id="lperr" role="status"></div>
+        <h2>Funil da página de apresentação</h2>
+        <div class="meta">Visitas e cliques anónimos da landing. Cada visita é uma abertura da página, não uma pessoa, e não há forma de saber que conta veio de que clique.</div>
+        <div class="chips" id="fnper" role="group" aria-label="Período do funil"></div>
+        <div id="fnres" aria-live="polite"></div>
+      </section>
+
+      <section id="t-equipa" role="tabpanel" aria-labelledby="tb-equipa" hidden>
+        <h2>Avisos de administração</h2>
+        <div id="admpush" class="prow"></div>
+        <h2>Equipa de administração</h2>
+        <div class="meta">Quem tem acesso a esta área. Só se pode juntar quem já tem conta na app.</div>
+        <div id="eqlist"></div>
+        <div class="acoes mt0"><input class="f grow" id="eqmail" type="email" inputmode="email" autocomplete="off" placeholder="E-mail da conta" aria-label="E-mail da conta a juntar"><button class="btn primary" type="button" id="eqadd">Juntar</button></div>
+        <div class="meta mt0" id="eqmsg" role="status"></div>
+        <h2>Registo de ações</h2>
+        <div class="meta">As últimas 40 ações de administração: quem fez o quê.</div>
+        <div id="reglist"></div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<dialog id="dConf" aria-labelledby="dcT">
+  <h2 id="dcT" class="h2t">Confirmar</h2>
+  <p id="dcM"></p>
+  <div class="acoes fim"><button class="btn" type="button" id="dcNo">Cancelar</button><button class="btn primary" type="button" id="dcOk">Confirmar</button></div>
+</dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="lib/supabase.min.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>
