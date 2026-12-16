@@ -9,10 +9,12 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self'; img-src 'self' data:; connect-src 'self' https://nwkfndenohfndbyhzlpc.supabase.co https://cdn.jsdelivr.net https://unpkg.com; base-uri 'none'; form-action 'self'; object-src 'none'">
 <title>Aqui Perto · Administração</title>
 <link rel="icon" href="icon-192.png">
-<link rel="stylesheet" href="admin.css">
+<link rel="stylesheet" href="admin.css?v=2">
 </head>
 <body>
 <div class="w">
+
+  <p id="carregar" class="meta">A carregar… Se esta mensagem não desaparecer em poucos segundos, confirme que o admin.js e o admin.css estão na mesma pasta do admin.html.</p>
 
   <form id="login" class="card" autocomplete="on" hidden>
     <h1>Administração</h1>
@@ -109,6 +111,6 @@
 <div class="toast" id="toast" role="status"></div>
 
 <script src="lib/supabase.min.js"></script>
-<script src="admin.js"></script>
+<script src="admin.js?v=2"></script>
 </body>
 </html>

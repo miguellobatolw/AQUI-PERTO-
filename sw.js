@@ -1,5 +1,5 @@
 // IMPORTANTE: mudar V sempre que a app (APP_VERSION no index.html) mudar, para os aparelhos receberem a versão nova.
-const V="aqui-perto-v65",SHELL=["./","index.html","manifest.webmanifest","icon-180.png","icon-192.png","icon-512.png","badge-96.png"];
+const V="aqui-perto-v81",SHELL=["./","index.html","manifest.webmanifest","icon-180.png","icon-192.png","icon-512.png","badge-96.png"];
 // Bibliotecas externas (CDN). Guardadas em cache para a app arrancar mesmo que a CDN falhe ou sem rede.
 const LIBS=["cdn.jsdelivr.net","unpkg.com"];
 // Só as bibliotecas com versão fixa no endereço (ex.: pacote@2.45.4) são imutáveis e podem ir "cache primeiro".
@@ -21,6 +21,8 @@ const copia=r=>caches.match(r).then(m=>m||caches.match("index.html")).then(m=>m|
 self.addEventListener("fetch",e=>{
   const r=e.request,u=new URL(r.url);
   if(r.method!=="GET")return;
+  // A página de administração (admin.html, admin.js, admin.css) nunca passa pelo cache do service worker: tem de estar sempre atualizada.
+  if(/\/admin(\.(html|js|css))?$/.test(u.pathname))return;
   const own=u.origin===location.origin,lib=LIBS.includes(u.hostname);
   if(!own&&!lib)return; // pedidos ao Supabase vão sempre à rede
 
