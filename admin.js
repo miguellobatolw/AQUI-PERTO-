@@ -304,12 +304,12 @@ async function carregarErros(){
   if(r.erro){R.textContent="";L.innerHTML='<p class="meta">Não foi possível carregar os erros.</p>';return;}
   const d=r.dados||[];
   if(!d.length){R.textContent="";L.innerHTML='<p class="meta">Sem erros registados.</p>';return;}
-  const quando=x=>{const t=x.created_at||x.criado_em||x.data||x.ts;const dt=t?new Date(t):null;return dt&&!isNaN(dt)?dt.toLocaleString("pt-PT",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):"";};
+  const quando=x=>{const k=Object.keys(x).find(c=>typeof x[c]==="string"&&/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}/.test(x[c]));const dt=k?new Date(x[k]):null;return dt&&!isNaN(dt)?dt.toLocaleString("pt-PT",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):"";};
   const det=x=>String(x.detalhe||x.mensagem||x.msg||""),ver=x=>String(x.ref||x.versao||"");
   const porV={},porM={};
   d.forEach(x=>{const v=ver(x)||"sem versão",m=det(x).slice(0,90)||"(vazio)";porV[v]=(porV[v]||0)+1;porM[m]=(porM[m]||0)+1;});
   const top=(o,n)=>Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,n);
-  R.innerHTML='<div class="meta">'+num(d.length)+' erros recentes. Por versão: '+top(porV,5).map(e=>esc(e[0])+" ("+e[1]+")").join(", ")+'.</div>'
+  R.innerHTML='<div class="meta">'+num(d.length)+(d.length===1?' erro recente':' erros recentes')+'. Por versão: '+top(porV,5).map(e=>esc(e[0])+" ("+e[1]+")").join(", ")+'.</div>'
     +'<div class="meta mt0">Mais repetidos: '+top(porM,3).map(e=>"“"+esc(e[0])+"” ("+e[1]+")").join("; ")+'.</div>';
   L.innerHTML=d.slice(0,60).map(x=>'<div class="sep meta"><strong>'+esc(x.origem||"erro")+'</strong> '+esc(ver(x))+' · '+esc(quando(x))+'<br>'+esc(det(x).slice(0,300))+'</div>').join("");
 }
