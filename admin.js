@@ -272,6 +272,20 @@ async function pushEnviar(sub){
   const r=await rpc("registar_push",{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth});
   if(r.erro)throw r.erro;
 }
+// O serviço de avisos do Google (FCM) às vezes recusa o 1.º registo: tenta uma segunda vez antes de desistir.
+async function assinarPush(reg){
+  const opt={userVisibleOnly:true,applicationServerKey:urlB64(VAPID_PUBLIC)};
+  try{return await reg.pushManager.subscribe(opt);}
+  catch(e){
+    if(e&&e.name==="AbortError"){await new Promise(r=>setTimeout(r,1500));return await reg.pushManager.subscribe(opt);}
+    throw e;
+  }
+}
+// Mensagem que explica o que fazer quando o serviço de avisos do Google não responde neste aparelho.
+function pushMsg(e){
+  const m=(e&&(e.message||e.details||e.hint||e.name))||String(e);
+  return /push service error|AbortError/i.test(m)?"O serviço de avisos do Google não respondeu neste aparelho. Tente com os dados móveis (sem VPN, DNS privado ou bloqueador de anúncios) e confirme que o Chrome e o Google Play Services estão atualizados e sem poupança de bateria.":m;
+}
 async function pushOn(){
   let passo="permissão",sub=null,nova=false;
   try{
@@ -282,13 +296,13 @@ async function pushOn(){
     if(!reg)throw new Error("abra primeiro a app neste aparelho, uma vez");
     passo="subscrição push";
     sub=await reg.pushManager.getSubscription();
-    if(!sub){sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:urlB64(VAPID_PUBLIC)});nova=true;}
+    if(!sub){sub=await assinarPush(reg);nova=true;}
     passo="registo na base de dados";
     await pushEnviar(sub);PUSH_SYNC=true;pushFlag(true);
     toast("Avisos ativados neste aparelho.");
   }catch(e){
     if(nova&&sub){try{await sub.unsubscribe();}catch(x){}}
-    toast("Não foi possível ativar os avisos ["+passo+"]: "+((e&&(e.message||e.details||e.name))||String(e)),8000);
+    toast("Não foi possível ativar os avisos ["+passo+"]: "+pushMsg(e),9000);
   }
   pushUI();
 }
