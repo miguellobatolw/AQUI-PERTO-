@@ -796,7 +796,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const norm=s=>String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 let S={tipo:"servico",cat:"",jtipo:"servico",jz:[],user:null,list:SEED.slice()};
 
-const APP_VERSION="v85";
+const APP_VERSION="v87";
 const DEMO=!SUPABASE_URL||!SUPABASE_KEY;
 const REC_LINK=/type=recovery/.test(location.hash+location.search),REC_ERR=/otp_expired/.test(location.hash+location.search),OAUTH_ERR=!/otp_expired/.test(location.hash+location.search)&&/[#&?]error=/.test(location.hash+location.search);
 // Bloqueio da sessão que nunca espera para sempre: se outra janela/separador antigo estiver a segurar o
@@ -1077,11 +1077,35 @@ async function dropPhoto(x){if(!DEMO&&x&&x.foto&&!x.foto.startsWith("data:"))awa
 const fmtP=x=>Number(x.preco).toFixed(2).replace(".",",")+" € / "+x.un;
 const stkTxt=x=>x.stock==null?"":(x.stock===0?"Esgotado":"Em stock: "+String(x.stock).replace(".",",")+" "+x.un);
 function prodBtn(p){const n=(p.prods||[]).filter(x=>x.ativo).length;return n?`<div><button class="chip" data-prod="${p.id}">Ver produtos (${n})</button></div>`:"";}
+// ---- «Avise-me quando houver stock»: o cliente subscreve um produto esgotado e recebe um aviso quando o fornecedor repõe o stock
+let AVST=new Set(),AV_OK=false;
+async function loadAvisosStock(){
+  if(DEMO||!SESSION||AV_OK)return;
+  try{const {data,error}=await sb.from("avisos_stock").select("produto_id");if(!error){AVST=new Set((data||[]).map(r=>String(r.produto_id)));AV_OK=true;}}catch(e){}
+}
+async function toggleAviso(b){
+  const id=b.dataset.avs;
+  if(DEMO){toast("Disponível na versão com contas.");return;}
+  if(!SESSION){toast("Inicie sessão para ser avisado.");openLogin("login");return;}
+  const on=!AVST.has(id);b.disabled=true;
+  let error=null;
+  try{
+    if(on)({error}=await sb.from("avisos_stock").upsert({produto_id:id},{onConflict:"cliente_id,produto_id",ignoreDuplicates:true}));
+    else({error}=await sb.from("avisos_stock").delete().eq("produto_id",id));
+  }catch(e){error=e;}
+  b.disabled=false;
+  if(error){toast(/limite/i.test(error.message||"")?"Já tem muitos avisos ativos. Retire alguns.":"Não foi possível guardar o aviso.");return;}
+  if(on)AVST.add(id);else AVST.delete(id);
+  b.setAttribute("aria-pressed",on);
+  toast(on?"Combinado: avisamos quando houver stock. Mantenha os avisos ativos no telemóvel.":"Aviso retirado.");
+}
 async function openProd(id){
   const p=S.list.find(x=>x.id===id);if(!p)return;
+  await loadAvisosStock();
   $("pdNome").textContent=p.nome;ORD_F=id;
-  $("pdList").innerHTML=p.prods.filter(x=>x.ativo).sort(byNome).map(x=>{const out=x.stock===0;return `<div class="prow">${imgUrl(x)?`<img class="pimg" src="${esc(imgUrl(x))}" alt="${esc(x.nome)}" loading="lazy">`:""}<div class="pinfo"><strong>${esc(x.nome)}</strong><div class="meta">${esc(fmtP(x))}</div><div class="${out?"out":"ok"} pst">${esc(stkTxt(x))}${out&&p.lespera!==false?" · pode pedir em lista de espera":""}</div></div>${out&&p.lespera===false?"":`<div class="qs" role="group" aria-label="Quantidade de ${esc(x.nome)}"><button type="button" class="qb" data-step="-1" data-for="${esc(x.id)}" aria-label="Menos ${esc(x.nome)}" disabled>−</button><input class="f" type="number" min="0" step="any" inputmode="decimal" data-q="${esc(x.id)}" placeholder="0" aria-label="Quantidade de ${esc(x.nome)}"><button type="button" class="qb" data-step="1" data-for="${esc(x.id)}" aria-label="Mais ${esc(x.nome)}">+</button></div>`}</div>`}).join("");
+  $("pdList").innerHTML=p.prods.filter(x=>x.ativo).sort(byNome).map(x=>{const out=x.stock===0;return `<div class="prow">${imgUrl(x)?`<img class="pimg" src="${esc(imgUrl(x))}" alt="${esc(x.nome)}" loading="lazy">`:""}<div class="pinfo"><strong>${esc(x.nome)}</strong><div class="meta">${esc(fmtP(x))}</div><div class="${out?"out":"ok"} pst">${esc(stkTxt(x))}${out&&p.lespera!==false?" · pode pedir em lista de espera":""}</div>${out&&!p.mine?`<button type="button" class="chip" style="margin-top:6px" data-avs="${esc(x.id)}" aria-pressed="${AVST.has(String(x.id))}">🔔 Avise-me quando houver</button>`:""}</div>${out&&p.lespera===false?"":`<div class="qs" role="group" aria-label="Quantidade de ${esc(x.nome)}"><button type="button" class="qb" data-step="-1" data-for="${esc(x.id)}" aria-label="Menos ${esc(x.nome)}" disabled>−</button><input class="f" type="number" min="0" step="any" inputmode="decimal" data-q="${esc(x.id)}" placeholder="0" aria-label="Quantidade de ${esc(x.nome)}"><button type="button" class="qb" data-step="1" data-for="${esc(x.id)}" aria-label="Mais ${esc(x.nome)}">+</button></div>`}</div>`}).join("");
   $("pdCont").onclick=()=>{$("dProd").close();openCont(id);};
+  $("pdList").onclick=e=>{const b=e.target.closest("[data-avs]");if(b)toggleAviso(b);};
   $("ordbox").classList.toggle("hide",!!p.mine||!p.prods.some(x=>x.ativo&&(x.stock!==0||p.lespera!==false)));$("oerr").textContent="";
   RW="";setOM(false);$("entbox").classList.toggle("hide",!p.entrega);$("entmsg").textContent="";
   if(S.user&&!$("onome").value)$("onome").value=S.user.nome;
@@ -1940,10 +1964,11 @@ function render(){
   $("chips").innerHTML=CATS[S.tipo].map(c=>`<button class="chip" aria-pressed="${S.cat===c}" data-c="${esc(c)}">${esc(c)}</button>`).join("");
   document.querySelectorAll("#chips .chip").forEach(b=>b.onclick=()=>setCat(b.dataset.c));
   const z=$("zona").value,q=norm($("q").value.trim()),COB=$("raio").value==="cobre",R=Number($("raio").value)||0,NX=R?(RAIOS.find(x=>x>R)||0):0;
+  QCUR=q;
   S.list.forEach(p=>{p.dist=(MYPOS&&p.lat!=null)?km(MYPOS.lat,MYPOS.lng,p.lat,p.lng):null;});
   // "Quem atende a minha zona": serviços com raio próprio só aparecem se o cliente estiver dentro dele; os restantes, até 25 km (produtos com entrega: o maior dos dois)
   const cobre=p=>{if(!MYPOS)return true;if(p.dist==null)return !!(MYPOS.zona&&p.zonas.includes(MYPOS.zona));if(p.tipo==="servico"&&p.raioS>0)return p.dist<=p.raioS;return p.dist<=Math.max(25,p.entrega?p.raio:0);};
-  const r=S.list.filter(p=>p.tipo===S.tipo&&(!ENT_F||S.tipo!=="produto"||p.entrega)&&(!ABR_F||abertoAgora(p))&&(!FAV_F||FAV.has(String(p.id)))&&(!S.cat||p.cat===S.cat)&&(FAV_F||!z||p.zonas.includes(z))&&(!q||norm(p.nome+" "+p.cat+" "+p.desc+" "+(p.prods||[]).map(x=>x.nome).join(" ")).includes(q))&&(FAV_F||!R||(p.dist!=null?p.dist<=R:!!(MYPOS&&MYPOS.zona&&p.zonas.includes(MYPOS.zona))))&&(FAV_F||!COB||cobre(p))).sort(sortFn);
+  const r=S.list.filter(p=>p.tipo===S.tipo&&(!ENT_F||S.tipo!=="produto"||p.entrega)&&(!ABR_F||abertoAgora(p))&&(!FAV_F||FAV.has(String(p.id)))&&(!S.cat||p.cat===S.cat)&&(FAV_F||!z||p.zonas.includes(z))&&(!q||norm(p.nome+" "+p.cat+" "+p.desc+" "+(p.prods||[]).filter(x=>x.ativo).map(x=>x.nome).join(" ")).includes(q))&&(FAV_F||!R||(p.dist!=null?p.dist<=R:!!(MYPOS&&MYPOS.zona&&p.zonas.includes(MYPOS.zona))))&&(FAV_F||!COB||cobre(p))).sort(sortFn);
   {const sig=[S.tipo,S.cat,z,q,$("raio").value,ENT_F,ABR_F,FAV_F,ORD_S,MYPOS?MYPOS.lat+","+MYPOS.lng:""].join("|");if(sig!==SHOWN_SIG){SHOWN_SIG=sig;SHOWN=PAGE_N;}}
   $("count").textContent=r.length+(r.length===1?" resultado":" resultados")+(MYPOS?" perto de si"+(MYPOS.cidade?" ("+MYPOS.cidade+")":"")+(R?" (até "+R+" km)":"")+(COB?" (quem atende a sua zona)":"")+((MYPOS&&(R||COB)&&r.some(p=>p.dist==null))?" · "+r.filter(p=>p.dist==null).length+" sem localização exata":""):(z?" em "+z:" em todo o país"));
   if(CACHED)$("count").textContent+=" · lista guardada (sem ligação)";
@@ -2078,11 +2103,19 @@ function entBadge(p){
   if(p.dist!=null)s+=p.dist<=p.raio?" · chega até si":" · fora do seu raio";
   return `<div><span class="badge">${esc(s)}</span></div>`;
 }
+// Quando se pesquisa por produto (ex.: «ovos»), o cartão mostra qual o produto que corresponde, com preço e stock
+let QCUR="";
+function matchBadge(p){
+  if(!QCUR)return "";
+  const m=(p.prods||[]).filter(x=>x.ativo&&norm(x.nome).includes(QCUR)).slice(0,3);
+  if(!m.length)return "";
+  return `<div class="meta" style="margin:6px 0">Tem: ${m.map(x=>esc(x.nome)+" ("+esc(Number(x.preco).toFixed(2).replace(".",","))+" €/"+esc(x.un)+(x.stock===0?", esgotado":"")+")").join(" · ")}</div>`;
+}
 function card(p){
   const col=COLORS[(p.nome.charCodeAt(0)+p.nome.length)%COLORS.length],fv=FAV.has(String(p.id));
   return `<article class="card"><div class="top"><div class="av" style="background:${col}" aria-hidden="true">${p.logo?`<img src="${esc(imgUrl({foto:p.logo}))}" alt="" loading="lazy">`:esc(p.nome[0])}</div>
   <div><h3><button type="button" class="linkb" data-forn="${esc(p.id)}" style="font-weight:inherit;color:inherit">${esc(p.nome)}</button>${p.mine?'<span class="mine">O meu</span>':""}${p.verif?'<span class="verif" title="Perfil verificado pela Aqui Perto">✔ Verificado</span>':""}</h3><div class="meta">${esc(p.cat)} · ${p.localidade?"📍 "+esc(p.localidade)+" · ":""}${esc(p.zonas.slice(0,3).join(", "))}${p.dist!=null?" · a "+(p.dist<10?p.dist.toFixed(1).replace(".",","):Math.round(p.dist))+" km":""}</div></div>${p.mine?"":`<button type="button" class="btn" style="margin-left:auto;padding:6px 10px;flex:none;color:${fv?"#c0392b":"inherit"}" data-fav="${esc(p.id)}" aria-pressed="${fv}" aria-label="${fv?"Remover dos favoritos":"Guardar nos favoritos"}: ${esc(p.nome)}">${fv?"♥":"♡"}</button>`}<button type="button" class="btn" style="margin-left:${p.mine?"auto":"0"};padding:6px 10px;flex:none" data-share="${esc(p.id)}" aria-label="Partilhar ${esc(p.nome)}">🔗</button></div>
-  <p>${esc(p.desc)}</p>${promoBadge(p)}${prodBtn(p)}${entBadge(p)}${servBadge(p)}${horBadge(p)}${fiBadge(p)}
+  <p>${esc(p.desc)}</p>${matchBadge(p)}${promoBadge(p)}${prodBtn(p)}${entBadge(p)}${servBadge(p)}${horBadge(p)}${fiBadge(p)}
   <div class="foot"><div><span class="price">${esc(p.preco||"Sob consulta")}</span><br>${p.n?`<button type="button" class="star linkb" data-rev="${esc(p.id)}" aria-label="Ver avaliações de ${esc(p.nome)}">★ ${p.rating.toFixed(1).replace(".",",")} <span class="meta">(${p.n})</span></button>`:"<span class='meta'>Novo na app</span>"}</div>
   <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">${p.tipo==="servico"&&!p.mine?`<button class="btn accent" data-orc="${esc(p.id)}">Pedir orçamento</button><button class="btn" data-marc="${esc(p.id)}">Marcar</button>`:""}${p.mine&&!DEMO?`<button class="btn" data-del="${p.id}">Apagar</button>`:""}${p.mine?"":`<button class="btn" data-msg="${esc(p.id)}">💬 Mensagem</button>`}<button class="btn primary" data-id="${p.id}">Contactar</button></div></div></article>`;
 }
