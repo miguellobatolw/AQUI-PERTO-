@@ -330,7 +330,12 @@ async function entrou(ses){
   const mail=(ses.user&&ses.user.email)||"";
   $("quem").textContent=mail;$("semacesso").hidden=true;$("dados").hidden=true;
   const r=await rpc("sou_admin");
-  if(r.erro||r.dados!==true){$("meumail").textContent=mail;$("semacesso").hidden=false;return;}
+  if(r.erro||r.dados!==true){
+    $("meumail").textContent=mail;
+    // distingue "esta conta não é administradora" de "não foi possível confirmar" (rede, sessão expirada…)
+    $("semdet").textContent=r.erro?"Não foi possível confirmar o acesso ("+(r.erro.message||r.erro.code||"erro")+"). Toque em Atualizar para tentar de novo.":"O servidor respondeu que esta conta não é administradora. Se tem outra conta de administrador, toque em Sair e entre com ela.";
+    $("semacesso").hidden=false;return;
+  }
   $("dados").hidden=false;
   irTab((location.hash||"").replace("#","")||TAB);
   carregarTudo();
@@ -364,7 +369,11 @@ function ligar(){
     try{await Promise.race([sb.auth.signOut(),new Promise(r=>setTimeout(r,4000))]);}catch(e){}
     EU="";mostrarLogin();
   });
-  $("atualizar").addEventListener("click",()=>{carregarTudo();toast("Atualizado.");});
+  $("atualizar").addEventListener("click",async()=>{
+    // se o acesso ainda não foi confirmado, volta a confirmá-lo; senão recarrega os dados
+    if($("dados").hidden&&sb){const {data}=await sb.auth.getSession();if(data&&data.session){await entrou(data.session);return;}}
+    carregarTudo();toast("Atualizado.");
+  });
   document.querySelector(".tabs").addEventListener("click",e=>{const b=e.target.closest("button[data-t]");if(b)irTab(b.dataset.t);});
   $("crmf").addEventListener("click",e=>{const b=e.target.closest("button[data-cf]");if(!b)return;CRM_F=b.dataset.cf;CRM_N=30;CRM_ED="";desenharCrm();});
   $("crmq").addEventListener("input",()=>{CRM_N=30;desenharCrm();});
