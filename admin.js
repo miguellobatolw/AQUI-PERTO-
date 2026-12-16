@@ -145,6 +145,15 @@ const CRM_T={parados:"Parados",sem_pedidos:"Sem pedidos",novos:"Novos",ativos:"A
 const CRM_E={ativo:"ativos",parado:"parados",novo:"novos",sem_pedidos:"sem_pedidos"};
 const CRM_ET={parado:"Parado",novo:"Novo",sem_pedidos:"Sem pedidos"};
 async function carregarCrm(){const r=await rpc("admin_fornecedores");CRM=r.erro?null:(r.dados||[]);desenharCrm();}
+// Lista de fornecedores com o filtro e a pesquisa atuais (usada no ecrã e na exportação)
+function listaCrm(){
+  const hoje=hojeISO(),dev=p=>p.seguir_em&&p.seguir_em<=hoje;
+  const q=norm($("crmq").value.trim());
+  const filtro=p=>CRM_F==="todos"||(CRM_F==="contactar"?dev(p):CRM_F==="verificados"?!!p.verificado:CRM_E[p.estado]===CRM_F);
+  const a=(CRM||[]).filter(p=>filtro(p)&&(!q||norm([p.nome,p.zona,p.localidade,p.cat].join(" ")).includes(q)));
+  a.sort(CRM_F==="parados"?(x,y)=>String(x.ultimo).localeCompare(String(y.ultimo)):CRM_F==="contactar"?(x,y)=>String(x.seguir_em).localeCompare(String(y.seguir_em)):(x,y)=>String(y.criado).localeCompare(String(x.criado)));
+  return a;
+}
 function desenharCrm(){
   const L=$("crmlist"),F=$("crmf");
   if(!CRM){F.innerHTML="";L.innerHTML='<p class="meta">Não foi possível carregar os fornecedores.</p>';return;}
@@ -152,10 +161,7 @@ function desenharCrm(){
   const cnt={todos:CRM.length,contactar:CRM.filter(dev).length,verificados:CRM.filter(p=>p.verificado).length};
   Object.keys(CRM_T).forEach(k=>{if(cnt[k]==null)cnt[k]=CRM.filter(p=>CRM_E[p.estado]===k).length;});
   F.innerHTML=Object.keys(CRM_T).map(k=>`<button class="chip" type="button" data-cf="${k}" aria-pressed="${CRM_F===k}">${CRM_T[k]} (${cnt[k]})</button>`).join("");
-  const q=norm($("crmq").value.trim());
-  const filtro=p=>CRM_F==="todos"||(CRM_F==="contactar"?dev(p):CRM_F==="verificados"?!!p.verificado:CRM_E[p.estado]===CRM_F);
-  const a=CRM.filter(p=>filtro(p)&&(!q||norm([p.nome,p.zona,p.localidade,p.cat].join(" ")).includes(q)));
-  a.sort(CRM_F==="parados"?(x,y)=>String(x.ultimo).localeCompare(String(y.ultimo)):CRM_F==="contactar"?(x,y)=>String(x.seguir_em).localeCompare(String(y.seguir_em)):(x,y)=>String(y.criado).localeCompare(String(x.criado)));
+  const a=listaCrm();
   const tel=t=>{const d=String(t||"").replace(/\D/g,"");return d.length===9?"351"+d:d;};
   L.innerHTML=a.length?a.slice(0,CRM_N).map(p=>{
     const w=tel(p.tel),u=diasAtras(p.ultimo);
@@ -249,6 +255,18 @@ function exportarUsers(){
   l.href=u;l.download="utilizadores-aqui-perto-"+hojeISO()+".csv";document.body.appendChild(l);l.click();l.remove();
   setTimeout(()=>URL.revokeObjectURL(u),4000);
   toast("Exportados "+a.length+" utilizadores.");
+}
+
+function exportarCrm(){
+  const a=listaCrm();
+  if(!a.length){toast("Não há fornecedores para exportar.");return;}
+  const cab=["Nome","Categoria","Zona","Localidade","Estado","Verificado","Pedidos recebidos","Último pedido","Criado","Telemóvel","Nota","Contactar em"];
+  const linhas=a.map(p=>[p.nome,p.cat,p.zona,p.localidade,CRM_ET[p.estado]||"Ativo",p.verificado?"Sim":"Não",p.pedidos,dataPT(p.ultimo),dataPT(p.criado),p.tel,p.nota,p.seguir_em]);
+  const csv="\ufeff"+[cab].concat(linhas).map(l=>l.map(csvCel).join(";")).join("\r\n");
+  const b=new Blob([csv],{type:"text/csv;charset=utf-8"}),u=URL.createObjectURL(b),l=document.createElement("a");
+  l.href=u;l.download="fornecedores-aqui-perto-"+hojeISO()+".csv";document.body.appendChild(l);l.click();l.remove();
+  setTimeout(()=>URL.revokeObjectURL(u),4000);
+  toast("Exportados "+a.length+" fornecedores.");
 }
 
 // ---------- moderação (mod_fila, mod_conversas) ----------
@@ -477,6 +495,7 @@ function ligar(){
   $("usf").addEventListener("click",e=>{const b=e.target.closest("button[data-uf]");if(!b)return;US_F=b.dataset.uf;US_N=200;desenharUsers();});
   $("usq").addEventListener("input",()=>{US_N=200;desenharUsers();});
   $("uscsv").addEventListener("click",exportarUsers);
+  $("crmcsv").addEventListener("click",exportarCrm);
   $("usnum").addEventListener("click",e=>{if(e.target.closest("button[data-usmais]")){US_N+=200;desenharUsers();}});
   $("modlist").addEventListener("click",acaoAval);
   $("modconv").addEventListener("click",acaoConv);

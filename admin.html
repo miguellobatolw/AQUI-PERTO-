@@ -63,7 +63,7 @@
         <h2>Fornecedores</h2>
         <div class="meta">Quem está a receber pedidos e quem está parado. O selo «Verificado» só pode ser dado ou retirado aqui.</div>
         <div class="chips" id="crmf" role="group" aria-label="Filtrar fornecedores"></div>
-        <input class="f" id="crmq" type="search" placeholder="Nome, zona ou categoria" aria-label="Procurar fornecedor">
+        <div class="acoes"><input class="f grow" id="crmq" type="search" placeholder="Nome, zona ou categoria" aria-label="Procurar fornecedor"><button class="btn" type="button" id="crmcsv">⭳ Exportar CSV</button></div>
         <div id="crmlist"></div>
       </section>
 
@@ -133,6 +133,6 @@
 <div class="toast" id="toast" role="status"></div>
 
 <script src="lib/supabase.min.js"></script>
-<script src="admin.js?v=7"></script>
+<script src="admin.js?v=8"></script>
 </body>
 </html>
