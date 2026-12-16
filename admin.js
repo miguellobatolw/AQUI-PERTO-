@@ -298,6 +298,21 @@ async function acaoConv(e){
 // ---------- equipa e registo de ações ----------
 let EQ=null;
 const REG_T={verificar_fornecedor:"verificou o fornecedor",retirar_selo:"retirou o selo ao fornecedor",avaliacao_ocultar:"ocultou uma avaliação",avaliacao_repor:"repôs uma avaliação",avaliacao_manter:"manteve uma avaliação denunciada",conversa_bloquear:"bloqueou uma conversa",conversa_desbloquear:"desbloqueou uma conversa",conversa_arquivar:"arquivou uma conversa denunciada",contador_landing:"alterou o contador da landing",adicionar_admin:"juntou um administrador",remover_admin:"removeu um administrador"};
+// ---------- erros da app (admin_erros) ----------
+async function carregarErros(){
+  const r=await rpc("admin_erros",{p_limite:200}),L=$("errlist"),R=$("errres");
+  if(r.erro){R.textContent="";L.innerHTML='<p class="meta">Não foi possível carregar os erros.</p>';return;}
+  const d=r.dados||[];
+  if(!d.length){R.textContent="";L.innerHTML='<p class="meta">Sem erros registados.</p>';return;}
+  const quando=x=>{const t=x.created_at||x.criado_em||x.data||x.ts;const dt=t?new Date(t):null;return dt&&!isNaN(dt)?dt.toLocaleString("pt-PT",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):"";};
+  const det=x=>String(x.detalhe||x.mensagem||x.msg||""),ver=x=>String(x.ref||x.versao||"");
+  const porV={},porM={};
+  d.forEach(x=>{const v=ver(x)||"sem versão",m=det(x).slice(0,90)||"(vazio)";porV[v]=(porV[v]||0)+1;porM[m]=(porM[m]||0)+1;});
+  const top=(o,n)=>Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,n);
+  R.innerHTML='<div class="meta">'+num(d.length)+' erros recentes. Por versão: '+top(porV,5).map(e=>esc(e[0])+" ("+e[1]+")").join(", ")+'.</div>'
+    +'<div class="meta mt0">Mais repetidos: '+top(porM,3).map(e=>"“"+esc(e[0])+"” ("+e[1]+")").join("; ")+'.</div>';
+  L.innerHTML=d.slice(0,60).map(x=>'<div class="sep meta"><strong>'+esc(x.origem||"erro")+'</strong> '+esc(ver(x))+' · '+esc(quando(x))+'<br>'+esc(det(x).slice(0,300))+'</div>').join("");
+}
 async function carregarEquipa(){
   const r=await rpc("admin_equipa");EQ=r.erro?null:(r.dados||[]);
   const L=$("eqlist");
@@ -395,7 +410,7 @@ async function pushUI(){
 }
 
 // ---------- separadores, sessão e arranque ----------
-const TABS=["geral","forn","users","mod","landing","equipa"];
+const TABS=["geral","forn","users","mod","landing","erros","equipa"];
 function irTab(t){
   if(TABS.indexOf(t)<0)t="geral";
   TAB=t;
@@ -403,7 +418,7 @@ function irTab(t){
   try{history.replaceState(null,"","#"+t);}catch(e){}
 }
 async function carregarTudo(){
-  await Promise.all([carregarResumo(),carregarRetencao(),carregarCrm(),carregarUsers(),carregarMod(),carregarContador(),carregarFunil(),carregarEquipa(),carregarRegisto(),pushUI()]);
+  await Promise.all([carregarResumo(),carregarRetencao(),carregarCrm(),carregarUsers(),carregarMod(),carregarContador(),carregarFunil(),carregarEquipa(),carregarRegisto(),carregarErros(),pushUI()]);
 }
 function mostrarLogin(msg){$("carregar").hidden=true;$("painel").hidden=true;$("login").hidden=false;$("erro-login").textContent=msg||"";}
 async function entrou(ses){

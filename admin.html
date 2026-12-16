@@ -46,6 +46,7 @@
         <button class="tab" role="tab" type="button" data-t="users" id="tb-users">Utilizadores</button>
         <button class="tab" role="tab" type="button" data-t="mod" id="tb-mod">Moderação</button>
         <button class="tab" role="tab" type="button" data-t="landing" id="tb-landing">Landing</button>
+        <button class="tab" role="tab" type="button" data-t="erros" id="tb-erros">Erros</button>
         <button class="tab" role="tab" type="button" data-t="equipa" id="tb-equipa">Equipa</button>
       </div>
 
@@ -99,6 +100,13 @@
         <div class="meta">Visitas e cliques anónimos da landing. Cada visita é uma abertura da página, não uma pessoa, e não há forma de saber que conta veio de que clique.</div>
         <div class="chips" id="fnper" role="group" aria-label="Período do funil"></div>
         <div id="fnres" aria-live="polite"></div>
+      </section>
+
+      <section id="t-erros" role="tabpanel" aria-labelledby="tb-erros" hidden>
+        <h2>Erros da app</h2>
+        <div class="meta">Os erros mais recentes enviados pelas aplicações dos utilizadores (curtos e sem dados pessoais).</div>
+        <div id="errres" class="mt0"></div>
+        <div id="errlist"></div>
       </section>
 
       <section id="t-equipa" role="tabpanel" aria-labelledby="tb-equipa" hidden>
