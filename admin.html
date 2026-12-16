@@ -9,7 +9,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self'; img-src 'self' data:; connect-src 'self' https://nwkfndenohfndbyhzlpc.supabase.co https://cdn.jsdelivr.net https://unpkg.com; base-uri 'none'; form-action 'self'; object-src 'none'">
 <title>Aqui Perto · Administração</title>
 <link rel="icon" href="icon-192.png">
-<link rel="stylesheet" href="admin.css?v=4">
+<link rel="stylesheet" href="admin.css?v=5">
 </head>
 <body>
 <div class="w">
@@ -43,6 +43,7 @@
       <div class="tabs" role="tablist" aria-label="Secções">
         <button class="tab" role="tab" type="button" data-t="geral" id="tb-geral">Visão geral</button>
         <button class="tab" role="tab" type="button" data-t="forn" id="tb-forn">Fornecedores</button>
+        <button class="tab" role="tab" type="button" data-t="users" id="tb-users">Utilizadores</button>
         <button class="tab" role="tab" type="button" data-t="mod" id="tb-mod">Moderação</button>
         <button class="tab" role="tab" type="button" data-t="landing" id="tb-landing">Landing</button>
         <button class="tab" role="tab" type="button" data-t="equipa" id="tb-equipa">Equipa</button>
@@ -63,6 +64,18 @@
         <div class="chips" id="crmf" role="group" aria-label="Filtrar fornecedores"></div>
         <input class="f" id="crmq" type="search" placeholder="Nome, zona ou categoria" aria-label="Procurar fornecedor">
         <div id="crmlist"></div>
+      </section>
+
+      <section id="t-users" role="tabpanel" aria-labelledby="tb-users" hidden>
+        <h2>Versões da app em uso</h2>
+        <div class="meta" id="vermsg">A carregar…</div>
+        <div id="verres"></div>
+        <h2>Utilizadores</h2>
+        <div class="meta">Quem tem conta, quando usou a app pela última vez e se tem a versão atual. A última atividade e a versão são registadas no máximo uma vez por hora e por conta; quem ainda não abriu a versão com este registo aparece «sem registo».</div>
+        <div class="chips" id="usf" role="group" aria-label="Filtrar utilizadores"></div>
+        <div class="acoes"><input class="f grow" id="usq" type="search" placeholder="Procurar por e-mail" aria-label="Procurar utilizador por e-mail"><button class="btn" type="button" id="uscsv">⬇ Exportar CSV</button></div>
+        <div class="tabela" id="uslist" tabindex="0" role="region" aria-label="Lista de utilizadores"></div>
+        <div class="meta mt0" id="usnum" aria-live="polite"></div>
       </section>
 
       <section id="t-mod" role="tabpanel" aria-labelledby="tb-mod" hidden>
@@ -112,6 +125,6 @@
 <div class="toast" id="toast" role="status"></div>
 
 <script src="lib/supabase.min.js"></script>
-<script src="admin.js?v=4"></script>
+<script src="admin.js?v=5"></script>
 </body>
 </html>

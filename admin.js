@@ -184,6 +184,73 @@ async function acaoCrm(e){
   }
 }
 
+// ---------- utilizadores e versões da app (admin_utilizadores) ----------
+let US=null,US_ERRO="",US_F="todos",US_N=200,VER_ATUAL="";
+const US_T={todos:"Todos",atual:"Versão atual",antiga:"Desatualizados",sem:"Sem registo",instalada:"Instalada",forn:"Fornecedores"};
+const estadoVer=u=>!u.versao?"sem":(!VER_ATUAL?"?":(u.versao===VER_ATUAL?"atual":"antiga"));
+function versoesAtras(v){const a=/^v(\d+)$/.exec(v||""),b=/^v(\d+)$/.exec(VER_ATUAL||"");return a&&b?Number(b[1])-Number(a[1]):0;}
+// Versão publicada agora: lê o index.html do servidor (o endereço leva ?chk para ir sempre à rede).
+async function lerVersaoAtual(){
+  try{
+    const r=await fetch("./?chk="+Date.now(),{cache:"no-store"});
+    if(!r.ok)return "";
+    const m=(await r.text()).match(/APP_VERSION\s*=\s*"(v\d+)"/);
+    return m?m[1]:"";
+  }catch(e){return "";}
+}
+async function carregarUsers(){
+  const [r,v]=await Promise.all([rpc("admin_utilizadores"),lerVersaoAtual()]);
+  VER_ATUAL=v;
+  if(r.erro){US=null;US_ERRO=/Could not find|PGRST202|does not exist/i.test(String(r.erro.message||"")+String(r.erro.code||""))?"nao_ativo":"erro";}
+  else{US=r.dados||[];US_ERRO="";}
+  desenharUsers();
+}
+function listaUsers(){
+  const q=norm($("usq").value.trim());
+  return (US||[]).filter(u=>{
+    if(US_F==="atual"&&estadoVer(u)!=="atual")return false;
+    if(US_F==="antiga"&&estadoVer(u)!=="antiga")return false;
+    if(US_F==="sem"&&estadoVer(u)!=="sem")return false;
+    if(US_F==="instalada"&&!u.instalada)return false;
+    if(US_F==="forn"&&!u.fornecedor)return false;
+    return !q||norm(u.email).includes(q);
+  });
+}
+function desenharUsers(){
+  const L=$("uslist"),F=$("usf"),M=$("vermsg"),R=$("verres"),N=$("usnum");
+  if(!US){
+    F.innerHTML="";R.innerHTML="";N.textContent="";L.innerHTML="";
+    M.textContent=US_ERRO==="nao_ativo"?"Ainda não está ativo: corra o ficheiro 03-atividade-utilizadores.sql no SQL Editor do Supabase.":"Não foi possível carregar os utilizadores.";
+    return;
+  }
+  const rep=US.filter(u=>u.versao),atual=VER_ATUAL?rep.filter(u=>u.versao===VER_ATUAL).length:0;
+  const velhas=VER_ATUAL?rep.length-atual:0,sem=US.length-rep.length,inst=US.filter(u=>u.instalada).length;
+  const cont={};rep.forEach(u=>{cont[u.versao]=(cont[u.versao]||0)+1;});
+  const ordem=Object.keys(cont).sort((a,b)=>cont[b]-cont[a]||String(b).localeCompare(String(a)));
+  M.textContent=VER_ATUAL?"Versão publicada agora: "+VER_ATUAL+". «Atual» é quem já abriu a app com essa versão.":"Não foi possível ler a versão publicada; só se mostram as versões registadas.";
+  R.innerHTML=`<div class="kpis">${kpi(num(US.length),"Contas")}${VER_ATUAL?kpi(num(atual),"Com a versão atual",rep.length?Math.round(atual/rep.length*100)+"% de quem já registou versão":"")+kpi(num(velhas),"Desatualizadas"):""}${kpi(num(sem),"Sem registo","ainda não abriram a app com este registo")}${kpi(num(inst),"Com a app instalada")}</div><div class="meta mt">${ordem.length?"Versões em uso: "+ordem.map(v=>esc(v)+": "+cont[v]).join(" · "):"Ainda ninguém registou a versão."}</div>`;
+  F.innerHTML=Object.keys(US_T).map(k=>`<button class="chip" type="button" data-uf="${k}" aria-pressed="${US_F===k}">${US_T[k]}</button>`).join("");
+  const a=listaUsers();
+  const tag=u=>{const e=estadoVer(u),n=versoesAtras(u.versao);return e==="atual"?'<span class="tag v">✔ atual</span>':e==="antiga"?`<span class="tag al">desatualizada${n>0?" ("+n+")":""}</span>`:e==="sem"?'<span class="tag">sem registo</span>':"";};
+  L.innerHTML=a.length?`<table><thead><tr><th>E-mail</th><th>Tipo</th><th>Criado</th><th>Última atividade</th><th>Versão</th><th>Instalada</th></tr></thead><tbody>${a.slice(0,US_N).map(u=>`<tr><td>${esc(u.email||"conta sem e-mail")}</td><td>${u.fornecedor?"Fornecedor":"Cliente"}</td><td>${esc(dataPT(u.criado))}</td><td>${esc(dataPT(u.ultima))}${u.ultima?` <span class="meta">${esc(diasAtras(u.ultima))}</span>`:""}</td><td>${esc(u.versao||"—")} ${tag(u)}</td><td>${u.instalada?"Sim":"Não"}</td></tr>`).join("")}</tbody></table>`:'<p class="meta pad">Nenhuma conta nesta lista.</p>';
+  N.innerHTML=esc(a.length+" de "+US.length+" utilizadores.")+(a.length>US_N?' <button class="btn" type="button" data-usmais="1">Mostrar mais</button>':"");
+}
+const csvCel=v=>{let t=String(v==null?"":v);if(/^[=+\-@\t\r]/.test(t))t="'"+t;return '"'+t.replace(/"/g,'""')+'"';};   // protege contra fórmulas no Excel
+function usersCsv(lista){
+  const est={atual:"atual",antiga:"desatualizada",sem:"sem registo","?":""};
+  const cab=["E-mail","Tipo","Criado","Última atividade","Versão","Estado da versão","Instalada"];
+  const linhas=lista.map(u=>[u.email,u.fornecedor?"Fornecedor":"Cliente",dataPT(u.criado),dataPT(u.ultima),u.versao||"",est[estadoVer(u)]||"",u.instalada?"Sim":"Não"]);
+  return "\ufeff"+[cab].concat(linhas).map(l=>l.map(csvCel).join(";")).join("\r\n");
+}
+function exportarUsers(){
+  const a=listaUsers();
+  if(!a.length){toast("Não há utilizadores para exportar.");return;}
+  const b=new Blob([usersCsv(a)],{type:"text/csv;charset=utf-8"}),u=URL.createObjectURL(b),l=document.createElement("a");
+  l.href=u;l.download="utilizadores-aqui-perto-"+hojeISO()+".csv";document.body.appendChild(l);l.click();l.remove();
+  setTimeout(()=>URL.revokeObjectURL(u),4000);
+  toast("Exportados "+a.length+" utilizadores.");
+}
+
 // ---------- moderação (mod_fila, mod_conversas) ----------
 let MOD=[],MODC=[];
 const MOT={ofensiva:"Linguagem ofensiva",falsa:"Falsa (não foi cliente)",spam:"Spam ou publicidade",dados:"Dados pessoais",outro:"Outro"};
@@ -328,7 +395,7 @@ async function pushUI(){
 }
 
 // ---------- separadores, sessão e arranque ----------
-const TABS=["geral","forn","mod","landing","equipa"];
+const TABS=["geral","forn","users","mod","landing","equipa"];
 function irTab(t){
   if(TABS.indexOf(t)<0)t="geral";
   TAB=t;
@@ -336,7 +403,7 @@ function irTab(t){
   try{history.replaceState(null,"","#"+t);}catch(e){}
 }
 async function carregarTudo(){
-  await Promise.all([carregarResumo(),carregarRetencao(),carregarCrm(),carregarMod(),carregarContador(),carregarFunil(),carregarEquipa(),carregarRegisto(),pushUI()]);
+  await Promise.all([carregarResumo(),carregarRetencao(),carregarCrm(),carregarUsers(),carregarMod(),carregarContador(),carregarFunil(),carregarEquipa(),carregarRegisto(),pushUI()]);
 }
 function mostrarLogin(msg){$("carregar").hidden=true;$("painel").hidden=true;$("login").hidden=false;$("erro-login").textContent=msg||"";}
 async function entrou(ses){
@@ -392,6 +459,10 @@ function ligar(){
   $("crmf").addEventListener("click",e=>{const b=e.target.closest("button[data-cf]");if(!b)return;CRM_F=b.dataset.cf;CRM_N=30;CRM_ED="";desenharCrm();});
   $("crmq").addEventListener("input",()=>{CRM_N=30;desenharCrm();});
   $("crmlist").addEventListener("click",acaoCrm);
+  $("usf").addEventListener("click",e=>{const b=e.target.closest("button[data-uf]");if(!b)return;US_F=b.dataset.uf;US_N=200;desenharUsers();});
+  $("usq").addEventListener("input",()=>{US_N=200;desenharUsers();});
+  $("uscsv").addEventListener("click",exportarUsers);
+  $("usnum").addEventListener("click",e=>{if(e.target.closest("button[data-usmais]")){US_N+=200;desenharUsers();}});
   $("modlist").addEventListener("click",acaoAval);
   $("modconv").addEventListener("click",acaoConv);
   $("lpguardar").addEventListener("click",guardarContador);
