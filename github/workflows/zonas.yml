@@ -1,0 +1,40 @@
+name: Gerar páginas por zona
+
+on:
+  workflow_dispatch:
+    inputs:
+      publicar:
+        description: "Publicar as páginas? (se não, só mostra no registo o que seria publicado)"
+        type: boolean
+        default: false
+  # Depois de confirmar a primeira publicação, retire o "#" das duas linhas seguintes para atualizar todos os dias às 05:30 (UTC)
+  # schedule:
+  #   - cron: "30 5 * * *"
+
+permissions:
+  contents: write
+
+jobs:
+  gerar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Gerar páginas
+        env:
+          PUBLICAR: ${{ (github.event_name == 'schedule' || inputs.publicar) && '1' || '0' }}
+          MIN_FORNECEDORES: "3"
+          # Perfis de teste que não devem aparecer, separados por vírgulas. Exemplo: "A minha quinta,A nossa quinta"
+          EXCLUIR_NOMES: ""
+        run: node scripts/gerar-zonas.mjs
+      - name: Guardar alterações
+        run: |
+          git config user.name "aqui-perto-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          if ! git diff --cached --quiet; then
+            git commit -m "Atualizar páginas por zona"
+            git push
+          fi
